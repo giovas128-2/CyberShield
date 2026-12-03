@@ -99,6 +99,7 @@ def review_code(code: str, language: str, context: str = "") -> CodeReviewReport
     payload = {
         "model": OLLAMA_MODEL,
         "stream": False,
+        "think": False,  # Qwen3: prioriza la respuesta JSON final frente a trazas de razonamiento
         "format": CodeReviewReport.model_json_schema(),
         "options": {"temperature": 0.1, "num_predict": 4096},
         "messages": [
