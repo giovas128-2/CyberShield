@@ -1,0 +1,50 @@
+.code-review-page{max-width:1280px;margin:0 auto;padding-bottom:28px}
+.code-review-banner{display:flex;align-items:flex-start;gap:11px;background:#10242a;border:1px solid #1f4850;border-radius:9px;padding:14px 16px;margin-bottom:18px;color:var(--tx)}
+.code-review-banner svg{color:var(--ac);flex-shrink:0;margin-top:2px}
+.code-review-form{padding:20px}
+.code-review-fields{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px}
+.code-review-fields label{margin:0;font-weight:600}
+.code-review-fields select,.code-review-fields input{display:block;margin-top:7px;width:100%;border:1px solid var(--bd);border-radius:8px;background:var(--sf2);color:var(--tx);padding:10px 12px;font:inherit;min-height:42px}
+.code-review-fields input:focus,.code-review-fields select:focus,.code-review-editor:focus{outline:2px solid var(--ac);outline-offset:1px}
+.code-review-editor-label{font-weight:600;margin:18px 0 7px}
+.code-review-editor{width:100%;min-height:250px;resize:vertical;border:1px solid var(--bd);border-radius:8px;background:#0a1219;color:var(--tx);padding:14px;tab-size:4;font:13px/1.55 'IBM Plex Mono',Consolas,monospace}
+.code-review-editor-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px}
+.code-review-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.code-review-error{margin:16px 0}
+.code-review-results{display:grid;gap:17px;margin-top:20px}
+.code-review-summary,.code-review-section{padding:18px}
+.code-review-result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.code-review-result-head h2{display:flex;align-items:center;gap:8px;margin:0;font-size:19px}
+.code-review-engine{border-radius:20px;padding:5px 10px;font-weight:600;font-size:12px}
+.code-review-engine.active{background:#13372b;color:var(--ok)}
+.code-review-engine.fallback{background:#392a16;color:var(--wn)}
+.code-review-warning{display:flex;align-items:flex-start;gap:8px;background:#342817;color:var(--wn);border-radius:8px;padding:12px;margin-top:12px}
+.code-review-summary>p:last-child{margin-bottom:0}
+.code-review-findings{display:grid;gap:12px}
+.code-review-findings>h2{font-size:18px;margin:0}
+.code-review-finding{overflow:hidden}
+.code-review-finding summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:15px;cursor:pointer}
+.code-review-finding summary:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+.code-review-finding[open] summary{border-bottom:1px solid var(--bd)}
+.code-review-finding-title{font-weight:700;flex:1;min-width:180px}
+.code-review-line{color:var(--mu);font-size:12px}
+.code-review-severity{font-size:12px;padding:3px 9px;border-radius:6px;font-weight:700}
+.severity-critical,.severity-high{background:#49222b;color:#ffc0c9}
+.severity-medium{background:#3e301d;color:#f8ce8d}
+.severity-low,.severity-info{background:#18333d;color:#92e8f4}
+.code-review-finding-body{padding:16px}
+.code-review-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;color:var(--mu);font-size:12px}
+.code-review-meta span{border:1px solid var(--bd);border-radius:5px;padding:4px 8px}
+.code-review-detail{margin:14px 0}
+.code-review-detail h4{margin:0 0 5px;font-size:13px;color:var(--ac)}
+.code-review-detail p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.code-review-detail pre{margin:5px 0;background:#081018;border:1px solid var(--bd);border-radius:7px;padding:14px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--tx);font:12px/1.6 'IBM Plex Mono',Consolas,monospace}
+.code-review-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.code-review-section h3{margin:0 0 12px;font-size:16px}
+.code-review-section li{padding-left:4px;margin-bottom:10px;overflow-wrap:anywhere}
+.code-review-section ol,.code-review-section ul{padding-left:22px;margin:0}
+.code-review-limitations{border-color:#493b29}
+.code-review-limitations p{margin:12px 0 0;color:var(--mu)}
+.code-review-no-findings{padding:16px;display:flex;align-items:center;gap:10px}
+.code-review-no-findings svg{color:var(--ok);flex-shrink:0}
+@media(max-width:800px){.code-review-fields,.code-review-grid{grid-template-columns:1fr}.code-review-form{padding:14px}.code-review-result-head h2{font-size:17px}}
