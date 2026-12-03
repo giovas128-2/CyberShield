@@ -112,7 +112,7 @@ def review_code(code: str, language: str, context: str = "") -> CodeReviewReport
         ],
     }
     try:
-        with httpx.Client(timeout=httpx.Timeout(120.0, connect=3.0)) as client:
+        with httpx.Client(timeout=httpx.Timeout(120.0, connect=3.0), trust_env=False) as client:
             response = client.post(OLLAMA_URL + "/api/chat", json=payload)
             response.raise_for_status()
         raw = response.json()["message"]["content"]
