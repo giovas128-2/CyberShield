@@ -33,6 +33,12 @@ PATTERNS = (
     ("CS-CODE-06", "high", "Posible secreto incrustado",
      r"\b(?:password|secret_key|api_key|access_token)\s*[:=]\s*['\"][^'\"]{8,}['\"]", "CWE-798",
      "Usa un gestor de secretos o variables de entorno; rota las credenciales expuestas."),
+    ("CS-CODE-07", "high", "Posible credencial de configuración PHP",
+     r"""['"](?:password|stripe_secret|stripe_webhook_secret|client_secret|api_key)['"]\s*=>\s*['"][^'"]{8,}['"]""", "CWE-798",
+     "Evita incluir credenciales en ZIPs distribuidos; usa configuración externa y verifica si requieren rotación."),
+    ("CS-CODE-08", "high", "Compatibilidad heredada con contraseña en texto plano",
+     r"""['"]permitir_password_texto['"]\s*=>\s*true\b|hash_equals\s*\(\s*\$guardada\s*,\s*\$contrasena""", "CWE-256",
+     "Migra cuentas antiguas a hashes con password_hash/password_verify y desactiva la comparación en texto claro."),
 )
 
 def is_allowed(path: str) -> bool:
@@ -123,23 +129,7 @@ def github_public_files(owner: str, repo: str, branch: str = "") -> list[dict[st
             files.append({"path": entry["path"], "content": source})
         return files
 
-def explain_with_llm(scan: dict[str, Any], enabled: bool) -> dict[str, Any]:
-    """Solo envía metadatos, hallazgos y recomendaciones al proveedor IA, nunca el código."""
-    if not enabled:
-        return {"mode": "rules_only", "summary": "Análisis estático mediante reglas. IA generativa no configurada."}
-    key = os.getenv("OPENAI_API_KEY")
-    if not key:
-        return {"mode": "rules_only", "summary": "IA no configurada: falta OPENAI_API_KEY."}
-    try:
-        from openai import OpenAI
-        import json
-        safe = [{"file": f["file"], "line": f["line"], "cwe": f["cwe"], "title": f["title"], "recommendation": f["recommendation"]} for f in scan["findings"][:25]]
-        result = OpenAI(api_key=key, timeout=12).responses.create(
-            model=os.getenv("CYBERSHIELD_AI_MODEL", "gpt-4.1-mini"),
-            instructions="Eres un analista defensivo. Explica en español los hallazgos tentativos. No declares vulnerabilidades confirmadas ni ejecución de ataques. No inventes evidencia. Responde con un párrafo breve y recomendaciones priorizadas.",
-            input=json.dumps({"files_scanned": scan["files_scanned"], "findings": safe}, ensure_ascii=False),
-            max_output_tokens=450,
-        )
-        return {"mode": "llm_explanation", "summary": result.output_text}
-    except Exception:
-        return {"mode": "rules_only", "summary": "Análisis por reglas disponible. No se pudo contactar con el proveedor de IA."}
+def explain_with_llm(scan: dict[str, Any], enabled: bool, sources: list[dict[str, str]] | None = None) -> dict[str, Any]:
+    """Explica una muestra por Ollama local; no utiliza servicios externos."""
+    from app.services.intelligence.local_code_explanation import review_sources_with_local_ai
+    return review_sources_with_local_ai(scan, sources or [], enabled)
