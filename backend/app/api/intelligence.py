@@ -402,10 +402,11 @@ def review_code_files(
     """Procesa solamente código fuente enviado voluntariamente, sin almacenarlo."""
     from app.services.intelligence.code_review import scan_sources, explain_with_llm
     try:
-        scan = scan_sources([item.model_dump() for item in payload.files])
+        sources = [item.model_dump() for item in payload.files]
+        scan = scan_sources(sources)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    scan["analysis"] = explain_with_llm(scan, payload.use_ai)
+    scan["analysis"] = explain_with_llm(scan, payload.use_ai, sources)
     from app.services.intelligence.project_advisor import project_advice
     scan["project_advice"] = project_advice(
         scan, scan["files"], payload.context.model_dump() if payload.context else None
@@ -425,6 +426,7 @@ def review_github_repository(
     )
     try:
         files = github_public_files(payload.owner, payload.repo, payload.branch)
+        sources = files
         scan = scan_sources(files)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
