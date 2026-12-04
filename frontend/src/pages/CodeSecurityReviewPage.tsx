@@ -18,7 +18,7 @@ type Finding = {
 };
 type Scan = {
   files_scanned: number; findings_total: number; findings: Finding[];
-  analysis: { mode: string; summary: string };
+  analysis: { mode: string; summary: string; sections?: { title: string; explanation: string }[]; note?: string };
   note: string; execution: string;
   archive?: { zip_entries: number; skipped_noncode: number; skipped_oversized: number; skipped_binary: number; source_bytes: number };
   ai_files_sampled?: number;
@@ -368,14 +368,14 @@ export default function CodeSecurityReviewPage() {
 
             <div className="cs-audit-ai-option">
               <div className="cs-audit-ai-icon"><BrainCircuit size={21}/></div>
-              <div className="cs-audit-ai-copy"><strong>IA externa opcional (no utiliza Ollama)</strong>
+              <div className="cs-audit-ai-copy"><strong>IA local con Ollama (sin enviar código a la nube)</strong>
                 <span>{mode === "zip"
-                  ? "Al activarla autorizas enviar al proveedor externo fragmentos limitados de código del ZIP (hasta 16 archivos). Podrían contener datos confidenciales: elimínalos antes. Sin activar, el análisis local por reglas sigue siendo real."
-                  : "Opcional. Si hay un proveedor externo configurado, enviará metadatos y resúmenes de los hallazgos. Desactivado por defecto."}</span>
+                  ? "Al activarla, Ollama instalado en este equipo examinará hasta cinco fragmentos seleccionados del ZIP para explicarlos con más detalle. Se excluyen archivos de configuración sensibles de esa muestra. Revisa y retira tus secretos antes de subirlo."
+                  : "Opcional. Utiliza Ollama local para explicar una muestra acotada de código, sin llamar a servicios externos. Desactivado por defecto."}</span>
               </div>
               <label className="cs-audit-switch">
                 <input type="checkbox" checked={ai} disabled={busy} onChange={event => setAi(event.target.checked)}
-                  aria-label={mode === "zip" ? "Autorizar envío de fragmentos de código al proveedor de IA" : "Solicitar explicación adicional con IA"}/>
+                  aria-label="Solicitar análisis opcional con Ollama local"/>
                 <span aria-hidden="true"/>
               </label>
             </div>
@@ -413,9 +413,21 @@ export default function CodeSecurityReviewPage() {
               </div>}
               {result.findings_limited && <p className="cs-audit-hint">Se alcanzó el límite de hallazgos mostrados. Revisa y reduce el alcance del ZIP si necesitas más detalle.</p>}
               <div className="cs-audit-engine"><Sparkles size={18}/><div>
-                <strong>Motor: {result.analysis.mode === "llm_code_review" ? "Análisis estático + revisión de fragmentos mediante IA" : result.analysis.mode === "llm_explanation" ? "Reglas estáticas + explicación con IA" : "Análisis estático real mediante reglas"}</strong>
+                <strong>Motor: {result.analysis.mode === "ollama_local_code" ? "Análisis estático + explicación detallada con Ollama local" : result.analysis.mode === "llm_code_review" ? "Análisis estático + revisión de fragmentos mediante IA" : result.analysis.mode === "llm_explanation" ? "Reglas estáticas + explicación con IA" : "Análisis estático real mediante reglas"}</strong>
                 <p>{result.analysis.summary}</p>
               </div></div>
+              {Array.isArray(result.analysis.sections) && result.analysis.sections.length > 0 && (
+                <div className="cs-audit-local-detailed" style={{display:"grid",gap:12,marginTop:16}}>
+                  <strong>Informe detallado de Ollama local (revisión humana necesaria)</strong>
+                  {result.analysis.sections.map((section, index) => (
+                    <section key={index} className="cs-audit-card" style={{padding:16}}>
+                      <h3 style={{margin:"0 0 8px"}}>{section.title}</h3>
+                      <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",margin:0}}>{section.explanation}</p>
+                    </section>
+                  ))}
+                  <p className="cs-audit-muted">{result.analysis.note || "El modelo revisó muestras limitadas. Confirma cada recomendación."}</p>
+                </div>
+              )}
               <p className="cs-audit-muted">{result.note}</p>
               {typeof result.ai_files_sampled === "number" && <p className="cs-audit-muted">IA: {result.ai_files_sampled} archivos examinados parcialmente mediante fragmentos. Los resultados son hipótesis y requieren validación.</p>}
             </section>
