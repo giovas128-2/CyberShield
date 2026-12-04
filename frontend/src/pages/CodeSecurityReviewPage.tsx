@@ -370,7 +370,7 @@ export default function CodeSecurityReviewPage() {
               <div className="cs-audit-ai-icon"><BrainCircuit size={21}/></div>
               <div className="cs-audit-ai-copy"><strong>IA local con Ollama (sin enviar código a la nube)</strong>
                 <span>{mode === "zip"
-                  ? "Al activarla, Ollama instalado en este equipo examinará hasta cinco fragmentos seleccionados del ZIP para explicarlos con más detalle. Se excluyen archivos de configuración sensibles de esa muestra. Revisa y retira tus secretos antes de subirlo."
+                  ? "Al activarla, CyberShield crea un informe detallado a partir de las reglas y Ollama agrega una interpretación breve de hasta dos fragmentos, sin enviar el código a la nube. Revisa y retira cualquier secreto antes de subirlo."
                   : "Opcional. Utiliza Ollama local para explicar una muestra acotada de código, sin llamar a servicios externos. Desactivado por defecto."}</span>
               </div>
               <label className="cs-audit-switch">
@@ -418,7 +418,7 @@ export default function CodeSecurityReviewPage() {
               </div></div>
               {Array.isArray(result.analysis.sections) && result.analysis.sections.length > 0 && (
                 <div className="cs-audit-local-detailed" style={{display:"grid",gap:12,marginTop:16}}>
-                  <strong>Informe detallado de Ollama local (revisión humana necesaria)</strong>
+                  <strong>{result.analysis.mode === "ollama_local_code" ? "Informe detallado por reglas + interpretación de Ollama local" : "Informe detallado por reglas locales (Ollama no disponible)"}</strong>
                   {result.analysis.sections.map((section, index) => (
                     <section key={index} className="cs-audit-card" style={{padding:16}}>
                       <h3 style={{margin:"0 0 8px"}}>{section.title}</h3>
