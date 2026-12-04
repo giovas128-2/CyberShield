@@ -413,7 +413,7 @@ export default function CodeSecurityReviewPage() {
               </div>}
               {result.findings_limited && <p className="cs-audit-hint">Se alcanzó el límite de hallazgos mostrados. Revisa y reduce el alcance del ZIP si necesitas más detalle.</p>}
               <div className="cs-audit-engine"><Sparkles size={18}/><div>
-                <strong>Motor: {result.analysis.mode === "ollama_local_code" ? "Análisis estático + explicación detallada con Ollama local" : result.analysis.mode === "llm_code_review" ? "Análisis estático + revisión de fragmentos mediante IA" : result.analysis.mode === "llm_explanation" ? "Reglas estáticas + explicación con IA" : "Análisis estático real mediante reglas"}</strong>
+                <strong>Motor: {result.analysis.mode === "ollama_local_code" ? "Informe detallado por reglas + interpretación breve con Ollama" : result.analysis.mode === "llm_code_review" ? "Análisis estático + revisión de fragmentos mediante IA" : result.analysis.mode === "llm_explanation" ? "Reglas estáticas + explicación con IA" : "Análisis estático real mediante reglas"}</strong>
                 <p>{result.analysis.summary}</p>
               </div></div>
               {Array.isArray(result.analysis.sections) && result.analysis.sections.length > 0 && (
