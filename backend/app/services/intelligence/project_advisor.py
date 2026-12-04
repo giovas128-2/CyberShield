@@ -32,6 +32,14 @@ RULES = {
         "Se detectó un patrón parecido a un secreto incrustado; requiere comprobación manual.",
         "Mover secretos a un gestor seguro y rotar credenciales realmente expuestas.",
         "Confirmar si el valor es una credencial real sin mostrarla ni copiarla al informe."),
+    "CS-CODE-07": ("Revisar credenciales incluidas en la configuración PHP", "high", "CWE-798",
+        "Hay un posible valor sensible embebido en archivos PHP del proyecto; requiere comprobar si es una credencial real.",
+        "Excluir archivos de configuración privados de ZIPs y repositorios publicados; usar variables de entorno y renovar credenciales expuestas.",
+        "Revisar la distribución final sin mostrar los valores; comprobar que el archivo se sirva con acceso denegado."),
+    "CS-CODE-08": ("Retirar compatibilidad con contraseñas en texto plano", "high", "CWE-256",
+        "Se encontró código compatible con comparación heredada de contraseñas sin hash; verificar si la opción está activada.",
+        "Migrar credenciales heredadas a password_hash y verificar únicamente con password_verify.",
+        "Probar migración de cuentas de laboratorio y confirmar que la autenticación ya no acepte contraseñas almacenadas en texto claro."),
 }
 LANGUAGES = {
     ".py": "Python", ".php": "PHP", ".ts": "TypeScript", ".tsx": "TypeScript/TSX",

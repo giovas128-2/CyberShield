@@ -402,10 +402,11 @@ def review_code_files(
     """Procesa solamente código fuente enviado voluntariamente, sin almacenarlo."""
     from app.services.intelligence.code_review import scan_sources, explain_with_llm
     try:
-        scan = scan_sources([item.model_dump() for item in payload.files])
+        sources = [item.model_dump() for item in payload.files]
+        scan = scan_sources(sources)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    scan["analysis"] = explain_with_llm(scan, payload.use_ai)
+    scan["analysis"] = explain_with_llm(scan, payload.use_ai, sources)
     from app.services.intelligence.project_advisor import project_advice
     scan["project_advice"] = project_advice(
         scan, scan["files"], payload.context.model_dump() if payload.context else None
@@ -425,6 +426,7 @@ def review_github_repository(
     )
     try:
         files = github_public_files(payload.owner, payload.repo, payload.branch)
+        sources = files
         scan = scan_sources(files)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -456,8 +458,8 @@ def review_zip_project(
 ):
     """Analiza realmente el código de un ZIP, sin extraerlo ni ejecutarlo.
 
-    IA opcional requiere habilitación explícita y OPENAI_API_KEY. Solo entonces
-    se envía al proveedor una muestra acotada de fragmentos del proyecto.
+    IA opcional requiere habilitación explícita y Ollama local activo. Solo entonces
+    se procesan fragmentos seleccionados del proyecto en loopback; no se envían a la nube.
     """
     from app.services.intelligence.archive_review import (
         decode_archive, analyze_zip, review_zip_with_ai,
