@@ -55,5 +55,5 @@ class LocalProjectReviewTests(unittest.TestCase):
         self.assertLessEqual(scan["ai_files_sampled"], 5)
         args, kwargs = call.call_args
         self.assertEqual(args[1], "/api/generate")
-        self.assertEqual(args[2]["model"], "qwen3:1.7b")
-        self.assertFalse(args[2]["think"])
+        self.assertEqual(kwargs["body"]["model"], "qwen3:1.7b")
+        self.assertFalse(kwargs["body"]["think"])
