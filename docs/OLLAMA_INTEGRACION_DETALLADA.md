@@ -7,8 +7,8 @@ Esta mejora está preparada **sobre la rama que ya incluye el catálogo, protecc
 - La pantalla **Análisis de proyectos** conserva los modos ZIP, archivos y GitHub.
 - Si la persona activa la casilla de IA, las rutas de revisión utilizan **Ollama local**, no OpenAI ni otro proveedor remoto.
 - Las reglas estáticas siguen funcionando sin IA y se ampliaron para detectar indicadores de contraseñas incluidas en configuraciones PHP y comparaciones heredadas de texto plano.
-- El sistema elige hasta cinco fragmentos pequeños y los entrega al **modelo local** con instrucciones defensivas; excluye de la muestra archivos cuyo nombre indica configuración o secretos. La revisión estática sí puede analizar esos archivos.
-- El modelo devuelve un resumen y secciones de hallazgos, protecciones, mejoras y verificaciones; la interfaz presenta esas secciones sin esconder las recomendaciones anteriores.
+- El sistema elige hasta dos fragmentos pequeños y los entrega al **modelo local** con instrucciones defensivas; excluye de la muestra archivos cuyo nombre indica configuración o secretos. La revisión estática sí puede analizar esos archivos.
+- Las reglas construyen cuatro secciones detalladas: hallazgos, protecciones, ejemplos y verificaciones. Ollama añade una interpretación breve cuando responde; si tarda demasiado, el informe por reglas se conserva. La interfaz mantiene todas las recomendaciones anteriores.
 - No ejecuta código, no extrae ZIP a disco, no crea incidentes ni instala defensas.
 
 ## Configuración de prueba (Ubuntu WSL)
@@ -52,7 +52,7 @@ Para el ZIP de ejemplo **EslavaProyecto**, las reglas nuevas pueden señalar el 
 ## Límites y advertencias
 
 - Con `qwen3:1.7b` las recomendaciones pueden ser menos precisas que con un modelo de mayor capacidad.
-- La IA estudia **una muestra, no el ZIP completo**; no debe afirmar que auditó todo el proyecto.
+- La IA estudia **una muestra de hasta dos fragmentos, no el ZIP completo**. Con el rendimiento medido en CPU (48 tokens en 25,38 s), se limitó la respuesta del modelo a 96 tokens para reducir los tiempos de espera. El informe amplio procede de reglas estáticas, no de una auditoría del modelo a todo el proyecto.
 - La redacción automática de secretos es limitada; no subas contraseñas, tokens reales o claves privadas. Tampoco compartas archivos `.git` ni configuraciones privadas innecesarias.
 - Las propuestas y los ejemplos deben ser revisados y probados por el equipo.
 - No se ha comprobado todavía esta rama con el entorno real del usuario. Antes de fusionarla, verifica build, tests, disponibilidad de Ollama, autenticación y funcionamiento previo del catálogo.
