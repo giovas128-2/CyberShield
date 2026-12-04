@@ -458,8 +458,8 @@ def review_zip_project(
 ):
     """Analiza realmente el código de un ZIP, sin extraerlo ni ejecutarlo.
 
-    IA opcional requiere habilitación explícita y OPENAI_API_KEY. Solo entonces
-    se envía al proveedor una muestra acotada de fragmentos del proyecto.
+    IA opcional requiere habilitación explícita y Ollama local activo. Solo entonces
+    se procesan fragmentos seleccionados del proyecto en loopback; no se envían a la nube.
     """
     from app.services.intelligence.archive_review import (
         decode_archive, analyze_zip, review_zip_with_ai,
