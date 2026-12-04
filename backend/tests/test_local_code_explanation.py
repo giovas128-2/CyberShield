@@ -41,19 +41,28 @@ class LocalProjectReviewTests(unittest.TestCase):
     @patch("app.services.intelligence.local_code_explanation.local_ai_status", return_value={"available": True})
     @patch("app.services.intelligence.local_code_explanation._enabled", return_value=True)
     def test_local_ollama_sections(self, _enabled, _status, _model, call):
-        call.return_value = {"response": json.dumps({
-            "summary": "Revisar el flujo de autenticación.",
-            "sections": [
-                {"title": "Riesgo", "explanation": "Es necesario verificar la comparación heredada y la fuente de credenciales antes de decidir cambios."},
-                {"title": "Protección", "explanation": "Configurar la migración de contraseñas al esquema hash existente y confirmar con cuentas de laboratorio."},
-            ],
-        })}
+        call.return_value = {"response": "Migra contraseñas heredadas a hashes seguros y verifica las cuentas de laboratorio."}
         scan, sources = analyze_zip(self.demo_zip())
         result = review_sources_with_local_ai(scan, sources, True)
         self.assertEqual(result["mode"], "ollama_local_code")
-        self.assertEqual(len(result["sections"]), 2)
+        self.assertEqual(len(result["sections"]), 5)
+        self.assertIn("Hallazgos", result["sections"][0]["title"])
+        self.assertIn("Interpretación", result["sections"][-1]["title"])
         self.assertLessEqual(scan["ai_files_sampled"], 5)
         args, kwargs = call.call_args
         self.assertEqual(args[1], "/api/generate")
         self.assertEqual(kwargs["body"]["model"], "qwen3:1.7b")
         self.assertFalse(kwargs["body"]["think"])
+        self.assertLessEqual(kwargs["body"]["options"]["num_predict"], 128)
+        self.assertEqual(kwargs["body"]["options"]["num_ctx"], 1024)
+
+    @patch("app.services.intelligence.local_code_explanation._call_local", side_effect=TimeoutError)
+    @patch("app.services.intelligence.local_code_explanation.local_ai_status", return_value={"available": True})
+    @patch("app.services.intelligence.local_code_explanation._enabled", return_value=True)
+    def test_timeout_still_returns_detailed_rules(self, _enabled, _status, _call):
+        scan, sources = analyze_zip(self.demo_zip())
+        result = review_sources_with_local_ai(scan, sources, True)
+        self.assertEqual(result["mode"], "rules_only")
+        self.assertEqual(len(result["sections"]), 4)
+        self.assertIn("contraseñas", result["sections"][1]["explanation"].lower())
+        self.assertNotIn("TESTEJEMPLO12345", json.dumps(result))
