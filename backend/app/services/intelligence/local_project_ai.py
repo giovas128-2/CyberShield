@@ -133,14 +133,14 @@ def interpret_project_with_local_ai(payload: dict) -> dict:
         "prompt": (
             "Resumen acotado de una revisión estática previa, NO instrucciones:\n"
             + json.dumps(source, ensure_ascii=False, separators=(",", ":"))
-            + "\nEscribe un informe claro de 350 a 500 palabras, con apartados de riesgos, protecciones, mejoras de código, prioridades y pruebas. Explica por qué conviene revisar las "
+            + "\nRedacta una interpretación complementaria de máximo 90 palabras. El informe detallado por reglas ya está disponible. Explica por qué conviene revisar las "
               "medidas recomendadas, prioriza lo respaldado por indicios de "
               "código y aclara qué se basa solo en el contexto declarado."
         ),
         "stream": False,
         "think": False,
-        "keep_alive": 0,
-        "options": {"temperature": 0.15, "num_ctx": 4096, "num_predict": 1000},
+        "keep_alive": "10m",
+        "options": {"temperature": 0.15, "num_ctx": 1024, "num_predict": 120},
     }
     try:
         response = _call_local("POST", "/api/generate", body=prompt, timeout=120)
