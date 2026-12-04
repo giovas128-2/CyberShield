@@ -15,6 +15,7 @@ import DevicesPage from "./pages/DevicesPage";
 import SessionsPage from "./pages/SessionsPage";
 import ActionsPage from "./pages/ActionsPage";
 import ProtectionsPage from "./pages/ProtectionsPage";
+import CodeReviewPage from "./pages/CodeReviewPage";
 import LabPage from "./pages/LabPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 import { EmpresaDemoLayout } from "./empresademo/EmpresaDemoLayout";
@@ -137,6 +138,7 @@ const guard = (el: JSX.Element) =>
             <Route path="/sessions" element={<SessionsPage />} />
             <Route path="/actions" element={<ActionsPage />} />
             <Route path="/protections" element={<ProtectionsPage />} />
+            <Route path="/code-review" element={<CodeReviewPage />} />
             <Route path="/lab" element={<LabPage />} />
             <Route path="/security" element={<PlaceholderPage title="Seguridad" />} />
             <Route path="/config" element={<PlaceholderPage title="Configuración" />} />

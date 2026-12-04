@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Activity, Bell, FlaskConical, LayoutDashboard, Lock, Server, Settings, ShieldAlert, ShieldCheck, Smartphone, User as UserIcon, Wrench } from "lucide-react";
+import { Activity, Bell, BrainCircuit, FlaskConical, LayoutDashboard, Lock, Server, Settings, ShieldAlert, ShieldCheck, Smartphone, User as UserIcon, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Brand } from "./Brand";
 
@@ -17,6 +17,7 @@ export const NAV: { sec: string; items: [string, string, LucideIcon][] }[] = [
     ["/sessions", "Sesiones", UserIcon],
     ["/actions", "Acciones", Wrench],
     ["/protections", "Protecciones", ShieldCheck],
+    ["/code-review", "Análisis de código IA", BrainCircuit],
     ["/lab", "Laboratorio", FlaskConical],
   ] },
   { sec: "SISTEMA", items: [
