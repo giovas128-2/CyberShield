@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { BookOpen, Database, ShieldCheck, TriangleAlert } from "lucide-react";
 import { api } from "../api/client";
-import "../styles/cybershield-design-preview.css";
+import "../styles/protection-intelligence-coverage.css";
 
 type Mitigation = { mitigation_id: string; name: string; description: string | null };
 type CoverageControl = {

@@ -163,23 +163,6 @@ a.nav{text-decoration:none}
 .tw table tbody tr:hover{background:rgba(255,255,255,.018)}
 @media(max-width:760px){.coverage-main{align-items:flex-start;flex-direction:column;gap:8px}.coverage-copy{text-align:left}.mode-summary{gap:10px}.demo-flow b{display:none}.demo-flow span{padding:3px 7px;border:1px solid var(--bd);border-radius:6px}.pcard{min-height:0}}
 
-/* Portal de acceso compartido: CyberShield / EmpresaDemo */
-.portal-choice{width:100%;max-width:620px}
-.portal-choice h2{font-size:30px;margin:6px 0 8px}
-.portal-choice-intro{max-width:580px;line-height:1.55;margin-bottom:22px}
-.portal-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.portal-card{appearance:none;width:100%;min-height:190px;border:1px solid var(--bd);border-radius:14px;background:var(--sf);color:var(--tx);padding:20px;text-align:left;display:flex;flex-direction:column;gap:16px;cursor:pointer;transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease}
-.portal-card:hover{border-color:var(--ac);transform:translateY(-2px);box-shadow:0 12px 30px #0002}
-.portal-card:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 55%,transparent);outline-offset:3px}
-.portal-card-icon{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--ac) 12%,var(--sf));color:var(--ac);display:grid;place-items:center}
-.portal-card-company .portal-card-icon{background:#f0ebe0;color:#596c61}
-.portal-card-copy{display:grid;gap:8px;height:100%}
-.portal-card-copy>b{font-size:18px}
-.portal-card-copy>small{font-size:13px;line-height:1.45;color:var(--mu)}
-.portal-card-action{margin-top:auto;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ac)}
-.portal-card-company .portal-card-action{color:#596c61}
-.portal-choice-note{margin-top:16px}
-@media(max-width:680px){.portal-choice-grid{grid-template-columns:1fr}.portal-card{min-height:150px}.portal-choice h2{font-size:26px}}
 /* ==========================================================
    EVIDENCIA CYBERSHIELD
    ========================================================== */
