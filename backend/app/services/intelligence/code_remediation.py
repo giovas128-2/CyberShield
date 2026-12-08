@@ -24,7 +24,7 @@ PRIVATE_PATH = re.compile(
 )
 CREDENTIAL_ASSIGN = re.compile(
     r"""(?i)\b(?:password|passwd|secret(?:_key)?|api[_-]?key|access[_-]?token|"""
-    r"""client_secret|private[_-]?key|authorization|auth_token)\b['"]?\s*(?::|=>|=)\s*['"]"""
+    r"""client_secret|private[_-]?key|authorization|auth_token|token)\b['"]?\s*(?::|=>|=)\s*['"]"""
 )
 TOKEN_MARKERS = re.compile(
     r"(?i)\b(?:Bearer\s+[A-Za-z0-9._-]{12,}|gh[pousr]_[A-Za-z0-9_]{12,}|"
