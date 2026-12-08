@@ -168,12 +168,12 @@ export default function CodeFixPanel({
         <small>{proposal.syntax_check.message}</small>
       </span>
     </div>}
-    {visualDiff && <section className="cs-codefix-diff" aria-label="Diferencias visuales entre fragmentos">
-      <div className="cs-codefix-diff-header">
+    {visualDiff && <details className="cs-codefix-diff" aria-label="Diferencias visuales entre fragmentos">
+      <summary className="cs-codefix-diff-header">
         <h5><GitCompareArrows size={16}/> Diferencias visuales entre fragmentos</h5>
         <div><span className="cs-codefix-minus">-{visualDiff.removed}</span>
           <span className="cs-codefix-plus">+{visualDiff.added}</span></div>
-      </div>
+      </summary>
       <p>Rojo: líneas de la vista original. Verde: líneas del borrador. Comparación aproximada,
         NO un parche aplicable al archivo completo.</p>
       <div className="cs-codefix-diff-lines">
@@ -185,7 +185,7 @@ export default function CodeFixPanel({
         </div>)}
       </div>
       {visualDiff.truncated && <p>Comparación acotada a los primeros 120 renglones por fragmento.</p>}
-    </section>}
+    </details>}
     <div className="cs-codefix-buttons">
       <button type="button" className="cs-codefix-main" onClick={generate} disabled={loading}>
         {loading ? <><Loader2 size={16} className="spin"/> Generando con Ollama...</>

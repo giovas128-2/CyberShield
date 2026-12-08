@@ -58,3 +58,7 @@
 .cs-codefix-diff-line.added>b { color:#13814f; }
 .cs-codefix-diff-line.removed>b { color:#b23f4d; }
 .cs-codefix-buttons button:disabled { opacity:.55; cursor:not-allowed; }
+
+.cs-codefix-diff>summary {cursor:pointer;list-style:none;outline-offset:3px;}
+.cs-codefix-diff>summary::-webkit-details-marker {display:none;}
+.cs-codefix-diff>summary::after {content:'Mostrar / ocultar';color:#527ea6;font-size:10px;font-weight:600;}
