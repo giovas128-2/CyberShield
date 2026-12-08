@@ -9,6 +9,8 @@ import {
 import { api, ApiError } from "../api/client";
 import ProjectRecommendationReport from "../components/ProjectRecommendationReport";
 import ProjectStructurePanel from "../components/ProjectStructurePanel";
+import CodeFixPanel from "../components/CodeFixPanel";
+import type { CodePreview } from "../components/CodeFixPanel";
 import type { ProjectStructureMap } from "../components/ProjectStructurePanel";
 import type { ProjectContext, ProjectAdvice } from "../components/ProjectRecommendationReport";
 import "../styles/code-security-review.css";
@@ -27,6 +29,8 @@ type Scan = {
   findings_limited?: boolean;
   project_advice?: ProjectAdvice;
   project_map?: ProjectStructureMap;
+  code_previews?: CodePreview[];
+  code_previews_limited?: boolean;
 };
 type SourceFile = {path: string; content: string};
 
@@ -70,6 +74,7 @@ export default function CodeSecurityReviewPage() {
   const [ai, setAi] = useState(false);
   const [result, setResult] = useState<Scan | null>(null);
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
+  const [openCodeFix, setOpenCodeFix] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [reading, setReading] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -170,7 +175,7 @@ export default function CodeSecurityReviewPage() {
   }
   async function run() {
     if (busy || reading) return;
-    setBusy(true); setError(""); setResult(null); setSelectedFile(null);
+    setBusy(true); setError(""); setResult(null); setSelectedFile(null); setOpenCodeFix(null);
     try {
       if (mode === "files" && !files.length) throw new Error("Primero selecciona al menos un archivo de código.");
       if (mode === "zip" && !zipFile) throw new Error("Selecciona un archivo .zip del proyecto.");
@@ -450,6 +455,7 @@ export default function CodeSecurityReviewPage() {
                 <span className="cs-audit-count">{shownFindings.length} hallazgos</span>
               </header>
               {selectedFile && <button type="button" className="cs-project-map-clear" onClick={() => setSelectedFile(null)}>Mostrar todos los archivos</button>}
+              {result.code_previews_limited && <p className="cs-audit-hint">Solo se prepararon vistas de código para los primeros 60 hallazgos; el escaneo puede contener más coincidencias.</p>}
               {shownFindings.length === 0 ? <div className="cs-audit-clear">
                 <CheckCircle2 size={30}/><div><strong>{selectedFile ? "No hay coincidencias mostradas para este archivo" : "No se detectaron coincidencias con las reglas actuales"}</strong><p>Esto no garantiza que el código esté libre de vulnerabilidades. Revisa también dependencias, configuración y lógica de negocio.</p></div>
               </div> : <div className="cs-audit-findings">
@@ -466,7 +472,13 @@ export default function CodeSecurityReviewPage() {
                     <div className="cs-audit-recommendation"><CheckCircle2 size={19}/><div><strong>Recomendación</strong><p>{item.recommendation}</p></div></div>
                     {item.evidence && <div className="cs-audit-finding-note"><Info size={15}/><span>{item.evidence}</span></div>}
                     {item.verification && <div className="cs-audit-finding-note"><CircleHelp size={15}/><span>{item.verification === "unverified" ? "Pendiente de verificación humana" : item.verification}</span></div>}
+                    <button type="button" className="cs-codefix-toggle" aria-expanded={openCodeFix === item.id}
+                      onClick={() => setOpenCodeFix(openCodeFix === item.id ? null : item.id)}>
+                      <FileCode2 size={15}/> {openCodeFix === item.id ? "Cerrar código y recomendaciones" : "Ver código y proponer corrección"}
+                    </button>
                   </div>
+                  {openCodeFix === item.id && <CodeFixPanel key={item.id} finding={item}
+                    preview={result.code_previews?.find(preview => preview.finding_id === item.id)} />}
                 </article>)}
               </div>}
             </section>
