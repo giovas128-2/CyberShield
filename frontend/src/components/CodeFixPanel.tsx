@@ -19,6 +19,8 @@ export type CodeFixFinding = {
 type FixProposal = {
   mode: string; model?: string; diagnosis: string;
   replacement_code: string | null;
+  example_code?: string | null;
+  example_condition?: string | null;
   steps: string[]; tests: string[]; limitations: string[];
   automatic_application: boolean; human_review_required: boolean;
   note: string;
@@ -31,6 +33,9 @@ export default function CodeFixPanel({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [inputFormat, setInputFormat] = useState("unspecified");
+  const shownCode = proposal?.replacement_code || proposal?.example_code || null;
+  const conditionalOnly = Boolean(proposal?.example_code && !proposal?.replacement_code);
 
   async function generate() {
     if (!preview || loading) return;
@@ -38,6 +43,7 @@ export default function CodeFixPanel({
     try {
       const response = await api<FixProposal>("/intelligence/code-review/suggest-fix", "POST", {
         file: finding.file, line: finding.line, rule: finding.rule,
+        input_format: inputFormat,
         excerpt: preview.lines.map(line => line.text).join("\n"),
       });
       setProposal(response);
@@ -49,9 +55,9 @@ export default function CodeFixPanel({
   }
 
   async function copyCode() {
-    if (!proposal?.replacement_code) return;
+    if (!shownCode) return;
     try {
-      await navigator.clipboard.writeText(proposal.replacement_code);
+      await navigator.clipboard.writeText(shownCode);
       setCopied(true);
     } catch {
       setError("No se pudo copiar automáticamente. Selecciona el código manualmente.");
@@ -65,7 +71,8 @@ export default function CodeFixPanel({
       "Archivo: " + finding.file + ":" + finding.line,
       "Regla: " + finding.rule + " / " + finding.cwe,
       "", "DIAGNÓSTICO", proposal.diagnosis,
-      "", "CÓDIGO PROPUESTO", proposal.replacement_code || "(sin código propuesto)",
+      "", conditionalOnly ? "EJEMPLO CONDICIONAL, NO PARCHE CONFIRMADO" : "CÓDIGO PROPUESTO SIN VERIFICAR", shownCode || "(sin código propuesto)",
+      "", ...(conditionalOnly ? ["CONDICIÓN", proposal.example_condition || "Verificar el formato real de entrada."] : []),
       "", "PASOS", ...proposal.steps.map((step, i) => String(i + 1) + ". " + step),
       "", "PRUEBAS RECOMENDADAS", ...proposal.tests.map((step, i) => String(i + 1) + ". " + step),
       "", "LIMITACIONES", ...proposal.limitations,
@@ -98,6 +105,18 @@ export default function CodeFixPanel({
     {preview.redacted && <p className="cs-codefix-notice"><AlertTriangle size={15}/>
       Hay líneas ocultas o acortadas por precaución. El filtrado de secretos no es infalible.
     </p>}
+    {finding.rule === "CS-CODE-01" && finding.file.toLowerCase().endsWith(".py") && <div className="cs-codefix-format">
+      <label htmlFor="cs-codefix-input-format">¿Qué datos espera recibir esta función?</label>
+      <select id="cs-codefix-input-format" value={inputFormat} onChange={event => {
+        setInputFormat(event.target.value); setProposal(null); setCopied(false);
+      }}>
+        <option value="unspecified">No lo sé / todavía no definido</option>
+        <option value="python_literals">Literales Python (listas, números, diccionarios)</option>
+        <option value="json">JSON (datos en formato JSON)</option>
+        <option value="other">Otro formato o expresiones matemáticas</option>
+      </select>
+      <p>Esto es una declaración del usuario, no un dato verificado del proyecto. La solución puede cambiar según el formato real.</p>
+    </div>}
     <div className="cs-codefix-columns">
       <div className="cs-codefix-column">
         <h5>Código original · vista parcial</h5>
@@ -111,21 +130,24 @@ export default function CodeFixPanel({
       </div>
       <div className="cs-codefix-column">
         <h5>Código propuesto · borrador</h5>
-        {proposal?.replacement_code
-          ? <pre className="cs-codefix-replacement"><code>{proposal.replacement_code}</code></pre>
+        {shownCode
+          ? <pre className="cs-codefix-replacement"><code>{shownCode}</code></pre>
           : <div className="cs-codefix-placeholder">
               {proposal ? "Ollama no propuso un cambio suficientemente justificado. Consulta los pasos de revisión."
                 : "Pulsa «Generar propuesta» para pedir a Ollama una corrección de este fragmento."}
             </div>}
       </div>
     </div>
+    {conditionalOnly && <p className="cs-codefix-notice"><AlertTriangle size={16}/>
+      <span><strong>Ejemplo condicionado, no corrección confirmada.</strong> {proposal?.example_condition}</span>
+    </p>}
     <div className="cs-codefix-buttons">
       <button type="button" className="cs-codefix-main" onClick={generate} disabled={loading}>
         {loading ? <><Loader2 size={16} className="spin"/> Generando con Ollama...</>
           : <><BrainCircuit size={16}/> {proposal ? "Volver a generar propuesta" : "Generar propuesta con IA local"}</>}
       </button>
-      {proposal?.replacement_code && <button type="button" onClick={copyCode}>
-        <ClipboardCopy size={15}/> {copied ? "Copiado" : "Copiar código"}</button>}
+      {shownCode && <button type="button" onClick={copyCode}>
+        <ClipboardCopy size={15}/> {copied ? "Copiado" : conditionalOnly ? "Copiar ejemplo" : "Copiar propuesta"}</button>}
       {proposal && <button type="button" onClick={downloadDraft}>
         <Download size={15}/> Descargar borrador</button>}
     </div>
