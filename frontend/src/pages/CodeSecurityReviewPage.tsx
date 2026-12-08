@@ -10,7 +10,7 @@ import { api, ApiError } from "../api/client";
 import ProjectRecommendationReport from "../components/ProjectRecommendationReport";
 import ProjectStructurePanel from "../components/ProjectStructurePanel";
 import CodeFixPanel from "../components/CodeFixPanel";
-import type { CodePreview } from "../components/CodeFixPanel";
+import type { CodePreview, ProjectReviewContext } from "../components/CodeFixPanel";
 import type { ProjectStructureMap } from "../components/ProjectStructurePanel";
 import type { ProjectContext, ProjectAdvice } from "../components/ProjectRecommendationReport";
 import "../styles/code-security-review.css";
@@ -31,6 +31,7 @@ type Scan = {
   project_map?: ProjectStructureMap;
   code_previews?: CodePreview[];
   code_previews_limited?: boolean;
+  project_context?: ProjectReviewContext;
 };
 type SourceFile = {path: string; content: string};
 
@@ -478,6 +479,7 @@ export default function CodeSecurityReviewPage() {
                     </button>
                   </div>
                   {openCodeFix === item.id && <CodeFixPanel key={item.id} finding={item}
+                    projectContext={result.project_context}
                     preview={result.code_previews?.find(preview => preview.finding_id === item.id)} />}
                 </article>)}
               </div>}

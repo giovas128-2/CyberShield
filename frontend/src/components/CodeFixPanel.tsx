@@ -13,6 +13,18 @@ export type CodePreview = {
   redacted: boolean;
   lines: { number: number; text: string; highlight: boolean }[];
 };
+export type ProjectReviewContext = {
+  technologies: string[];
+  dependencies: string[];
+  files: {
+    path: string;
+    imports: string[];
+    functions_or_classes: string[];
+    nearby_files: string[];
+  }[];
+  note: string;
+};
+
 export type CodeFixFinding = {
   id: string; file: string; line: number; rule: string;
   title: string; cwe: string;
@@ -35,13 +47,22 @@ type FixProposal = {
 };
 
 export default function CodeFixPanel({
-  finding, preview,
-}: { finding: CodeFixFinding; preview?: CodePreview }) {
+  finding, preview, projectContext,
+}: { finding: CodeFixFinding; preview?: CodePreview; projectContext?: ProjectReviewContext }) {
   const [proposal, setProposal] = useState<FixProposal | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [inputFormat, setInputFormat] = useState("unspecified");
+  const selectedContext = projectContext?.files.find(file => file.path === finding.file);
+  const fixContext = {
+    technologies: projectContext?.technologies ?? [],
+    dependencies: projectContext?.dependencies ?? [],
+    imports: selectedContext?.imports ?? [],
+    functions_or_classes: selectedContext?.functions_or_classes ?? [],
+    nearby_files: selectedContext?.nearby_files ?? [],
+  };
+  const hasContext = Object.values(fixContext).some(items => items.length > 0);
   const shownCode = proposal?.replacement_code || proposal?.example_code || null;
   const conditionalOnly = Boolean(proposal?.example_code && !proposal?.replacement_code);
   const syntaxStatus = proposal?.syntax_check?.status;
@@ -57,6 +78,7 @@ export default function CodeFixPanel({
       const response = await api<FixProposal>("/intelligence/code-review/suggest-fix", "POST", {
         file: finding.file, line: finding.line, rule: finding.rule,
         input_format: inputFormat,
+        project_context: fixContext,
         excerpt: preview.lines.map(line => line.text).join("\n"),
       });
       setProposal(response);
@@ -131,6 +153,24 @@ export default function CodeFixPanel({
       </select>
       <p>Esto es una declaración del usuario, no un dato verificado del proyecto. La solución puede cambiar según el formato real.</p>
     </div>}
+    <details className="cs-codefix-project-context">
+      <summary>Contexto adicional para Ollama {hasContext ? "· pistas detectadas" : "· no disponible"}</summary>
+      {hasContext ? <div className="cs-codefix-project-context-body">
+        {([
+          ["Tecnologías inferidas", fixContext.technologies],
+          ["Dependencias declaradas", fixContext.dependencies],
+          ["Importaciones identificadas", fixContext.imports],
+          ["Funciones y clases del archivo", fixContext.functions_or_classes],
+          ["Archivos en la misma carpeta", fixContext.nearby_files],
+        ] as [string, string[]][]).filter(([, values]) => values.length > 0)
+          .map(([label, values]) => <div key={label}>
+            <strong>{label}</strong>
+            <p>{values.join(" · ")}</p>
+          </div>)}
+        <small>Estas pistas no prueban que los paquetes estén instalados ni que las funciones se llamen entre sí.
+          Solo se enviarán los nombres mostrados y el fragmento seleccionado a Ollama local al generar la propuesta.</small>
+      </div> : <p>Sin metadatos de contexto para este archivo. La revisión utilizará únicamente el fragmento visible.</p>}
+    </details>
     <div className="cs-codefix-columns">
       <div className="cs-codefix-column">
         <h5>Código original · vista parcial</h5>
