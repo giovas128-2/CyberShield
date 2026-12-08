@@ -9,6 +9,7 @@ import re
 from typing import Any
 
 from app.services.intelligence.code_review import is_allowed
+from app.services.intelligence.safe_fix_examples import conditional_python_example
 from app.services.intelligence.local_ollama import (
     LocalAIUnavailable, _call_local, _enabled, _model, local_ai_status,
 )
@@ -95,6 +96,9 @@ def suggest_local_remediation(request: dict) -> dict:
     rule = request.get("rule", "")
     line = request.get("line", 0)
     excerpt = request.get("excerpt", "")
+    input_format = request.get("input_format", "unspecified")
+    if input_format not in ("unspecified", "python_literals", "json", "other"):
+        raise ValueError("Formato de entrada no admitido")
     if not isinstance(from_path, str) or not is_allowed(from_path):
         raise ValueError("Archivo no permitido")
     if not isinstance(rule, str) or rule not in RULES:
@@ -110,6 +114,7 @@ def suggest_local_remediation(request: dict) -> dict:
     # Reaplicar la redacción aunque el cliente ya haya mostrado datos enmascarados.
     safe_lines = [mask_line(part, from_path)[0] for part in excerpt.splitlines()[:16]]
     sample = "\n".join(safe_lines)
+    example = conditional_python_example(from_path, rule, sample, input_format)
     advice = {
         "mode": "rules_only",
         "file": from_path,
@@ -118,6 +123,9 @@ def suggest_local_remediation(request: dict) -> dict:
         "cwe": cwe,
         "diagnosis": reason,
         "replacement_code": None,
+        "example_code": example["code"] if example else None,
+        "example_condition": example["condition"] if example else None,
+        "input_format": input_format,
         "steps": [action, "Comprobar el origen y uso de los datos en la función señalada."],
         "tests": [verification],
         "limitations": [
@@ -147,6 +155,8 @@ def suggest_local_remediation(request: dict) -> dict:
                 "para una corrección segura, deja replacement_code como cadena vacía "
                 "y explica qué información falta. No incluyas secretos, comandos de "
                 "ataque, afirmaciones de compilación o pruebas realizadas. "
+                "Sin formato declarado ni contexto suficiente, evita inventar código. "
+                "Un ejemplo condicional no es un parche comprobado. "
                 "Las recomendaciones son borradores, no cambios aplicados."
             ),
             "prompt": json.dumps({
@@ -158,10 +168,12 @@ def suggest_local_remediation(request: dict) -> dict:
                 "cwe": cwe,
                 "rule_reason": reason,
                 "defensive_goal": action,
+                "declared_input_format": input_format,
+                "conditional_example": example["code"] if example else None,
                 "snippet_untrusted": sample,
                 "request": (
                     "Propón un reemplazo del fragmento SOLO si puedes justificarlo "
-                    "y explica pasos de integración y pruebas que debería ejecutar "
+                    "según el formato declarado y explica pasos de integración y pruebas que debería ejecutar "
                     "el desarrollador. No afirmes que ya funciona."
                 ),
             }, ensure_ascii=False),

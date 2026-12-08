@@ -81,6 +81,64 @@ class CodeRemediationTests(unittest.TestCase):
         self.assertNotIn("dummysecretABCDEFG", model.call_args.kwargs["body"]["prompt"])
         self.assertEqual(result["mode"], "ollama_local_fix")
 
+    def test_conditional_reference_for_python_literals(self):
+        request = {
+            "file": "demo_ai/ejemplo_revision.py", "line": 5,
+            "rule": "CS-CODE-01", "input_format": "python_literals",
+            "excerpt": (
+                "# Demo\n\n"
+                "def interpretar_entrada(texto_usuario: str):\n"
+                "    return eval(texto_usuario)"
+            ),
+        }
+        with patch("app.services.intelligence.code_remediation._enabled", return_value=False):
+            result = suggest_local_remediation(request)
+        self.assertIn("ast.literal_eval(texto_usuario)", result["example_code"])
+        self.assertIsNone(result["replacement_code"])
+        self.assertIn("SOLO", result["example_condition"])
+        self.assertFalse(result["automatic_application"])
+
+    def test_conditional_json_example(self):
+        request = {
+            "file": "demo.py", "line": 2, "rule": "CS-CODE-01",
+            "input_format": "json",
+            "excerpt": "def parse(data: str):\n    return eval(data)",
+        }
+        with patch("app.services.intelligence.code_remediation._enabled", return_value=False):
+            result = suggest_local_remediation(request)
+        self.assertIn("json.loads(data)", result["example_code"])
+
+    def test_unknown_format_does_not_invent_code(self):
+        request = {
+            "file": "demo.py", "line": 2, "rule": "CS-CODE-01",
+            "excerpt": "def parse(data: str):\n    return eval(data)",
+        }
+        with patch("app.services.intelligence.code_remediation._enabled", return_value=False):
+            result = suggest_local_remediation(request)
+        self.assertIsNone(result["replacement_code"])
+        self.assertIsNone(result["example_code"])
+
+    def test_no_template_for_complex_function(self):
+        request = {
+            "file": "demo.py", "line": 3, "rule": "CS-CODE-01",
+            "input_format": "json",
+            "excerpt": (
+                "def parse(data):\n"
+                "    print('side effect')\n"
+                "    return eval(data)"
+            ),
+        }
+        with patch("app.services.intelligence.code_remediation._enabled", return_value=False):
+            result = suggest_local_remediation(request)
+        self.assertIsNone(result["example_code"])
+
+    def test_unknown_input_format_rejected(self):
+        with self.assertRaises(ValueError):
+            suggest_local_remediation({
+                "file": "demo.py", "line": 1, "rule": "CS-CODE-01",
+                "excerpt": "exec(data)", "input_format": "attacker_script",
+            })
+
     def test_reject_unknown_rule_and_path(self):
         for path, rule in [("../unsafe.py", "CS-CODE-01"), ("app.py", "CS-CODE-999")]:
             with self.assertRaises(ValueError):

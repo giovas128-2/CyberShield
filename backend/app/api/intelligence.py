@@ -491,6 +491,7 @@ class CodeFixPayload(BaseModel):
     line: int = Field(ge=1, le=100000)
     rule: str = Field(min_length=10, max_length=20)
     excerpt: str = Field(min_length=1, max_length=3500)
+    input_format: Literal["unspecified", "python_literals", "json", "other"] = "unspecified"
 
 
 @router.post("/code-review/suggest-fix")
