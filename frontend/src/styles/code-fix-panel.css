@@ -1,0 +1,32 @@
+.cs-codefix { margin:15px 0 0; padding:15px; border:1px solid #bfd8f2; background:#f7fbff; color:#204466; border-radius:13px; min-width:0; }
+.cs-codefix-heading { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+.cs-codefix-heading h4 { display:flex; gap:8px; align-items:center; font-size:14px; margin:0 0 7px; color:#165387; }
+.cs-codefix-heading p { font-size:11px; color:#607d99; margin:0; overflow-wrap:anywhere; }
+.cs-codefix-heading>span { display:inline-flex; align-items:center; gap:5px; font-size:10px; color:#08745a; background:#e6f6ed; border:1px solid #c8e9d9; border-radius:25px; padding:7px 10px; align-self:start; }
+.cs-codefix-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+.cs-codefix-column { min-width:0; border-radius:10px; border:1px solid #d5e4f5; overflow:hidden; background:#fff; }
+.cs-codefix-column h5 { font-size:12px; margin:0; padding:10px 12px; background:#e9f4ff; color:#1b609c; }
+.cs-codefix-code, .cs-codefix-replacement { font:12px/1.7 "Consolas","Liberation Mono",monospace; max-height:320px; min-height:160px; overflow:auto; background:#f9fcff; }
+.cs-codefix-line { display:grid; grid-template-columns:42px minmax(0,1fr); border-left:3px solid transparent; }
+.cs-codefix-line.is-risk { border-left-color:#e9893f; background:#fff0e2; }
+.cs-codefix-line>span { border-right:1px solid #dde9f3; color:#8596a9; text-align:right; padding:3px 7px; user-select:none; }
+.cs-codefix-line code { padding:3px 9px; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; color:#153b5c; }
+.cs-codefix-replacement { padding:12px; margin:0; white-space:pre-wrap; overflow-wrap:anywhere; color:#143b5e; }
+.cs-codefix-replacement code { font:inherit; }
+.cs-codefix-placeholder { display:grid; place-items:center; min-height:160px; padding:20px; color:#7189a2; font-size:12px; line-height:1.6; text-align:center; }
+.cs-codefix-buttons { display:flex; flex-wrap:wrap; gap:8px; margin:13px 0 8px; }
+.cs-codefix-buttons button,.cs-codefix-toggle { display:inline-flex; align-items:center; justify-content:center; gap:7px; font-size:12px; font-weight:750; border-radius:9px; border:1px solid #bfdbf3; padding:10px 12px; background:#fff; color:#165e9a; cursor:pointer; }
+.cs-codefix-buttons .cs-codefix-main { color:#fff; background:linear-gradient(100deg,#12549c,#0c78cc); border-color:#0b6fbe; }
+.cs-codefix-toggle { margin-top:12px; }
+.cs-codefix-buttons button:hover:not(:disabled),.cs-codefix-toggle:hover { filter:brightness(.97); }
+.cs-codefix-notice { display:flex; align-items:flex-start; gap:7px; margin:10px 0; font-size:11px; padding:11px; background:#fff5e6; color:#815b24; border:1px solid #efdcba; border-radius:9px; line-height:1.5; }
+.cs-codefix-error { background:#fff2f4; color:#a53c50; padding:10px; border-radius:8px; font-size:12px; }
+.cs-codefix-results { display:grid; gap:10px; margin-top:12px; }
+.cs-codefix-results section { padding:13px; background:#fff; border:1px solid #d7e6f4; border-radius:10px; }
+.cs-codefix-results h5 { font-size:12px; color:#165b97; margin:0 0 9px; }
+.cs-codefix-results p,.cs-codefix-results li { font-size:12px; color:#466582; line-height:1.6; }
+.cs-codefix-results p { margin:0; }
+.cs-codefix-results ol,.cs-codefix-results ul { margin:0; padding-left:20px; }
+.cs-codefix-guides { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.cs-codefix-foot { color:#687f97; font-size:11px; line-height:1.6; margin:13px 0 0; }
+@media(max-width:920px) { .cs-codefix-columns,.cs-codefix-guides { grid-template-columns:1fr; } }

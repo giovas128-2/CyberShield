@@ -1,0 +1,158 @@
+import { useState } from "react";
+import { BrainCircuit, ClipboardCopy, Download, GitCompareArrows, Loader2, ShieldCheck, AlertTriangle } from "lucide-react";
+import { api, ApiError } from "../api/client";
+import "../styles/code-fix-panel.css";
+
+export type CodePreview = {
+  finding_id: string;
+  file: string;
+  line: number;
+  start_line: number;
+  end_line: number;
+  redacted: boolean;
+  lines: { number: number; text: string; highlight: boolean }[];
+};
+export type CodeFixFinding = {
+  id: string; file: string; line: number; rule: string;
+  title: string; cwe: string;
+};
+type FixProposal = {
+  mode: string; model?: string; diagnosis: string;
+  replacement_code: string | null;
+  steps: string[]; tests: string[]; limitations: string[];
+  automatic_application: boolean; human_review_required: boolean;
+  note: string;
+};
+
+export default function CodeFixPanel({
+  finding, preview,
+}: { finding: CodeFixFinding; preview?: CodePreview }) {
+  const [proposal, setProposal] = useState<FixProposal | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  async function generate() {
+    if (!preview || loading) return;
+    setError(""); setProposal(null); setCopied(false); setLoading(true);
+    try {
+      const response = await api<FixProposal>("/intelligence/code-review/suggest-fix", "POST", {
+        file: finding.file, line: finding.line, rule: finding.rule,
+        excerpt: preview.lines.map(line => line.text).join("\n"),
+      });
+      setProposal(response);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "No se pudo consultar Ollama. Revisa el backend.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function copyCode() {
+    if (!proposal?.replacement_code) return;
+    try {
+      await navigator.clipboard.writeText(proposal.replacement_code);
+      setCopied(true);
+    } catch {
+      setError("No se pudo copiar automáticamente. Selecciona el código manualmente.");
+    }
+  }
+
+  function downloadDraft() {
+    if (!proposal) return;
+    const content = [
+      "CYBERSHIELD AI - BORRADOR DE CORRECCIÓN, NO PROBADO",
+      "Archivo: " + finding.file + ":" + finding.line,
+      "Regla: " + finding.rule + " / " + finding.cwe,
+      "", "DIAGNÓSTICO", proposal.diagnosis,
+      "", "CÓDIGO PROPUESTO", proposal.replacement_code || "(sin código propuesto)",
+      "", "PASOS", ...proposal.steps.map((step, i) => String(i + 1) + ". " + step),
+      "", "PRUEBAS RECOMENDADAS", ...proposal.tests.map((step, i) => String(i + 1) + ". " + step),
+      "", "LIMITACIONES", ...proposal.limitations,
+      "", proposal.note,
+      "No se han aplicado cambios al proyecto.",
+    ].join("\n");
+    const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "cybershield-" + finding.rule.toLowerCase() + "-borrador.txt";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  if (!preview) {
+    return <p className="cs-codefix-notice">
+      Este hallazgo no tiene fragmento disponible. Las vistas de código están limitadas a los primeros 60 hallazgos.
+    </p>;
+  }
+
+  return <section className="cs-codefix" aria-label="Comparador de código y propuesta de corrección">
+    <div className="cs-codefix-heading">
+      <div>
+        <h4><GitCompareArrows size={17}/> Original y propuesta de corrección</h4>
+        <p>{finding.file}:{finding.line} · {finding.cwe} · fragmento enmascarado de solo lectura</p>
+      </div>
+      <span><ShieldCheck size={14}/> No se aplica automáticamente</span>
+    </div>
+
+    {preview.redacted && <p className="cs-codefix-notice"><AlertTriangle size={15}/>
+      Hay líneas ocultas o acortadas por precaución. El filtrado de secretos no es infalible.
+    </p>}
+    <div className="cs-codefix-columns">
+      <div className="cs-codefix-column">
+        <h5>Código original · vista parcial</h5>
+        <div className="cs-codefix-code" aria-label="Código original con números de línea">
+          {preview.lines.map(row =>
+            <div key={row.number} className={row.highlight ? "cs-codefix-line is-risk" : "cs-codefix-line"}>
+              <span>{row.number}</span><code>{row.text || " "}</code>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="cs-codefix-column">
+        <h5>Código propuesto · borrador</h5>
+        {proposal?.replacement_code
+          ? <pre className="cs-codefix-replacement"><code>{proposal.replacement_code}</code></pre>
+          : <div className="cs-codefix-placeholder">
+              {proposal ? "Ollama no propuso un cambio suficientemente justificado. Consulta los pasos de revisión."
+                : "Pulsa «Generar propuesta» para pedir a Ollama una corrección de este fragmento."}
+            </div>}
+      </div>
+    </div>
+    <div className="cs-codefix-buttons">
+      <button type="button" className="cs-codefix-main" onClick={generate} disabled={loading}>
+        {loading ? <><Loader2 size={16} className="spin"/> Generando con Ollama...</>
+          : <><BrainCircuit size={16}/> {proposal ? "Volver a generar propuesta" : "Generar propuesta con IA local"}</>}
+      </button>
+      {proposal?.replacement_code && <button type="button" onClick={copyCode}>
+        <ClipboardCopy size={15}/> {copied ? "Copiado" : "Copiar código"}</button>}
+      {proposal && <button type="button" onClick={downloadDraft}>
+        <Download size={15}/> Descargar borrador</button>}
+    </div>
+    {error && <p className="cs-codefix-error" role="alert">{error}</p>}
+    {proposal && <div className="cs-codefix-results" aria-live="polite">
+      <section>
+        <h5>{proposal.mode === "ollama_local_fix" ? "Interpretación de " + (proposal.model || "Ollama local") : "Guía basada en reglas locales"}</h5>
+        <p>{proposal.diagnosis}</p>
+      </section>
+      <div className="cs-codefix-guides">
+        <section>
+          <h5>Pasos de implementación</h5>
+          <ol>{proposal.steps.map((step, i) => <li key={i}>{step}</li>)}</ol>
+        </section>
+        <section>
+          <h5>Cómo comprobarlo</h5>
+          <ol>{proposal.tests.map((step, i) => <li key={i}>{step}</li>)}</ol>
+        </section>
+      </div>
+      <section>
+        <h5>Limitaciones</h5>
+        <ul>{proposal.limitations.map((step, i) => <li key={i}>{step}</li>)}</ul>
+        <p>{proposal.note}</p>
+      </section>
+    </div>}
+    <p className="cs-codefix-foot">
+      Propuesta no verificada: no compila ni ejecuta el código, no modifica el ZIP ni el repositorio y requiere revisión humana.
+    </p>
+  </section>;
+}
