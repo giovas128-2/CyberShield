@@ -62,6 +62,17 @@ class ProjectStructureTests(unittest.TestCase):
         self.assertEqual(scan["project_map"]["languages"][0]["files"], 25)
         self.assertEqual(scan["files_scanned"], 25)
 
+    def test_prevalidates_files_even_when_findings_are_limited(self):
+        files = [{"path": "many.py", "content": "eval(value)\n" * 100},
+                 {"path": "../unsafe.py", "content": "print('ignored')"}]
+        with self.assertRaises(ValueError):
+            scan_sources(files)
+
+    def test_rejects_windows_absolute_paths(self):
+        from app.services.intelligence.code_review import is_allowed
+        self.assertFalse(is_allowed(r"C:\\Users\\user\\app.py"))
+        self.assertFalse(is_allowed("src//app.py"))
+
     def test_limit_does_not_claim_all_files_scanned(self):
         files = [{"path": "many.py", "content": "eval(value)\n" * 100},
                  {"path": "untouched.py", "content": "print('ok')"}]

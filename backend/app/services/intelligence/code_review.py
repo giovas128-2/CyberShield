@@ -50,22 +50,25 @@ PATTERNS = (
 )
 
 def is_allowed(path: str) -> bool:
-    parts = path.replace("\\", "/").split("/")
-    if any(x.lower() in IGNORED_PARTS for x in parts):
+    if not isinstance(path, str) or not path or len(path) > 240 or "\x00" in path:
         return False
-    if path.startswith("/") or ".." in parts:
+    normalized = path.replace("\\", "/")
+    parts = normalized.split("/")
+    if normalized.startswith("/") or re.match(r"^[A-Za-z]:", normalized):
         return False
-    return path.lower().endswith(ALLOWED_EXTENSIONS)
+    if any(part in ("", ".", "..") or part.lower() in IGNORED_PARTS for part in parts):
+        return False
+    return normalized.lower().endswith(ALLOWED_EXTENSIONS)
 
 def scan_sources(files: list[dict[str, str]]) -> dict[str, Any]:
     if not files or len(files) > MAX_FILES:
         raise ValueError("Se requieren entre 1 y 20 archivos de código")
     total = 0
-    findings: list[dict[str, Any]] = []
-    inspected: list[str] = []
-    reviewed_sources: list[dict[str, str]] = []
-    limited = False
+    valid_sources: list[dict[str, str]] = []
+    # Validar el lote completo antes de aplicar el límite de coincidencias.
     for item in files:
+        if not isinstance(item, dict):
+            raise ValueError("Ruta o archivo no permitido")
         path, content = item.get("path"), item.get("content")
         if not isinstance(path, str) or not isinstance(content, str) or not is_allowed(path):
             raise ValueError("Ruta o archivo no permitido")
@@ -73,8 +76,16 @@ def scan_sources(files: list[dict[str, str]]) -> dict[str, Any]:
         total += size
         if size > MAX_BYTES_PER_FILE or total > MAX_TOTAL:
             raise ValueError("Archivos demasiado grandes para una revisión segura")
+        valid_sources.append({"path": path, "content": content})
+
+    findings: list[dict[str, Any]] = []
+    inspected: list[str] = []
+    reviewed_sources: list[dict[str, str]] = []
+    limited = False
+    for item in valid_sources:
+        path, content = item["path"], item["content"]
         inspected.append(path)
-        reviewed_sources.append({"path": path, "content": content})
+        reviewed_sources.append(item)
         for number, line in enumerate(content.splitlines(), 1):
             if len(line) > 3000:
                 continue

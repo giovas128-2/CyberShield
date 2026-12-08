@@ -487,7 +487,7 @@ export default function CodeSecurityReviewPage() {
             <span className="cs-audit-help-icon"><LockKeyhole size={19}/></span>
             <h3>Revisión responsable</h3>
             <p>No subas contraseñas, claves privadas, tokens ni información confidencial. En GitHub, utiliza únicamente repositorios públicos que tengas autorización para revisar.</p>
-            <div><CheckCircle2 size={16}/> Hasta 20 archivos</div>
+            <div><CheckCircle2 size={16}/> Archivos: hasta 20 seleccionados, o 160 en ZIP</div>
             <div><CheckCircle2 size={16}/> Sin ejecución de código</div>
             <div><CheckCircle2 size={16}/> Recomendaciones por CWE</div>
           </section>
