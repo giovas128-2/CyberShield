@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 import { api, ApiError } from "../api/client";
 import ProjectRecommendationReport from "../components/ProjectRecommendationReport";
+import ProjectStructurePanel from "../components/ProjectStructurePanel";
+import type { ProjectStructureMap } from "../components/ProjectStructurePanel";
 import type { ProjectContext, ProjectAdvice } from "../components/ProjectRecommendationReport";
 import "../styles/code-security-review.css";
 
@@ -24,6 +26,7 @@ type Scan = {
   ai_files_sampled?: number;
   findings_limited?: boolean;
   project_advice?: ProjectAdvice;
+  project_map?: ProjectStructureMap;
 };
 type SourceFile = {path: string; content: string};
 
@@ -35,6 +38,9 @@ const rules = [
   { id: "CWE-295", name: "Verificación TLS" },
   { id: "CWE-489", name: "Modo de depuración" },
   { id: "CWE-798", name: "Posibles secretos embebidos" },
+  { id: "CWE-256", name: "Contraseñas heredadas" },
+  { id: "CWE-502", name: "Deserialización insegura" },
+  { id: "CWE-327", name: "Algoritmos hash antiguos" },
 ];
 
 function errorMessage(error: unknown): string {
@@ -63,6 +69,7 @@ export default function CodeSecurityReviewPage() {
   const [branch, setBranch] = useState("");
   const [ai, setAi] = useState(false);
   const [result, setResult] = useState<Scan | null>(null);
+  const [selectedFile, setSelectedFile] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [reading, setReading] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -163,7 +170,7 @@ export default function CodeSecurityReviewPage() {
   }
   async function run() {
     if (busy || reading) return;
-    setBusy(true); setError(""); setResult(null);
+    setBusy(true); setError(""); setResult(null); setSelectedFile(null);
     try {
       if (mode === "files" && !files.length) throw new Error("Primero selecciona al menos un archivo de código.");
       if (mode === "zip" && !zipFile) throw new Error("Selecciona un archivo .zip del proyecto.");
@@ -189,6 +196,7 @@ export default function CodeSecurityReviewPage() {
 
   const critical = result?.findings.filter(f => f.severity.toLowerCase() === "critical").length || 0;
   const high = result?.findings.filter(f => f.severity.toLowerCase() === "high").length || 0;
+  const shownFindings = (result?.findings ?? []).filter(f => !selectedFile || f.file === selectedFile);
   const hasSource = mode === "files" ? files.length > 0 : mode === "zip" ? Boolean(zipFile) : Boolean(parseGithub().owner && parseGithub().repo);
 
   return (
@@ -432,17 +440,20 @@ export default function CodeSecurityReviewPage() {
               {typeof result.ai_files_sampled === "number" && <p className="cs-audit-muted">IA: {result.ai_files_sampled} archivos examinados parcialmente mediante fragmentos. Los resultados son hipótesis y requieren validación.</p>}
             </section>
 
+            {result.project_map && <ProjectStructurePanel data={result.project_map} selectedFile={selectedFile} onSelectFile={setSelectedFile} />}
+
             {result.project_advice && <ProjectRecommendationReport report={result.project_advice}/>} 
 
             <section className="cs-audit-card">
               <header className="cs-audit-card-heading"><span className="cs-audit-icon"><Layers3 size={22}/></span>
-                <div><h2>Hallazgos y recomendaciones</h2><p>Coincidencias de patrones que requieren revisión del contexto.</p></div>
-                <span className="cs-audit-count">{result.findings.length} hallazgos</span>
+                <div><h2>Hallazgos y recomendaciones</h2><p>{selectedFile ? `Filtrando: ${selectedFile}` : "Coincidencias de patrones que requieren revisión del contexto."}</p></div>
+                <span className="cs-audit-count">{shownFindings.length} hallazgos</span>
               </header>
-              {result.findings.length === 0 ? <div className="cs-audit-clear">
-                <CheckCircle2 size={30}/><div><strong>No se detectaron coincidencias con las reglas actuales</strong><p>Esto no garantiza que el código esté libre de vulnerabilidades. Revisa también dependencias, configuración y lógica de negocio.</p></div>
+              {selectedFile && <button type="button" className="cs-project-map-clear" onClick={() => setSelectedFile(null)}>Mostrar todos los archivos</button>}
+              {shownFindings.length === 0 ? <div className="cs-audit-clear">
+                <CheckCircle2 size={30}/><div><strong>{selectedFile ? "No hay coincidencias mostradas para este archivo" : "No se detectaron coincidencias con las reglas actuales"}</strong><p>Esto no garantiza que el código esté libre de vulnerabilidades. Revisa también dependencias, configuración y lógica de negocio.</p></div>
               </div> : <div className="cs-audit-findings">
-                {result.findings.map((item, index) => <article className="cs-audit-finding" key={item.id}>
+                {shownFindings.map((item, index) => <article className="cs-audit-finding" key={item.id}>
                   <div className="cs-audit-finding-head">
                     <div className="cs-audit-finding-number">{String(index + 1).padStart(2,"0")}</div>
                     <div><h3>{item.title}</h3><p><FileCode2 size={15}/>{item.file}:{item.line} <span>·</span> {item.rule}</p></div>
