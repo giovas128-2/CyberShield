@@ -177,7 +177,7 @@ def suggest_local_remediation(request: dict) -> dict:
                 "ataque, afirmaciones de compilación o pruebas realizadas. "
                 "Imports, nombres de dependencias y archivos vecinos son pistas "
                 "estáticas, no prueban instalaciones ni relaciones reales. "
-                "Sin formato declarado ni contexto suficiente, evita inventar código. 
+                "Sin formato declarado ni contexto suficiente, evita inventar código. "
                 "Un ejemplo condicional no es un parche comprobado. "
                 "Las recomendaciones son borradores, no cambios aplicados."
             ),
