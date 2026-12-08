@@ -2,7 +2,7 @@
  * CyberShield 2.0 · diseño enterprise azul/blanco para INTERFACES OFICIALES.
  * Solo estilos; no se sustituyen pantallas ni se ejecutan respuestas.
  * El tema claro existente activa este diseño. Tema oscuro se conserva.
- * Las vistas .csd-* del prototipo y EmpresaDemo se mantienen aisladas.
+ * Los estilos de cobertura MITRE se conservan para Protecciones.
  */
 :root[data-cs-theme="light"] .cs {
   --bg:#f4f8ff;--sf:#ffffff;--sf2:#f2f7fe;--bd:#dce8f6;
@@ -313,10 +313,6 @@
 .cs > .auth .auth-r .chip{background:#e8f4ff;color:#1567bb;border:1px solid #cfe4fc;border-radius:30px;padding:6px 12px}
 .cs > .auth .auth-r .note{background:#eaf5ff;color:#4f759b;border:1px solid #d7e8fa;border-radius:11px}
 .cs > .auth .auth-r .errbox{background:#fff0f3;color:#aa3551;border-color:#f0c8d1}
-.cs > .auth .auth-r .portal-card{background:#fff;border-color:#d7e6f7;border-radius:13px}
-.cs > .auth .auth-r .portal-card:hover{background:#f6fbff;border-color:#96c8f9}
-.cs > .auth .auth-r .portal-card-icon{background:#eaf4ff;color:#176dcc}
-.cs > .auth .auth-r .portal-choice-note{background:#edf6ff}
 @media(max-width:1150px){
  :root[data-cs-theme="light"] .cs > .shell .evidence-two-panels{grid-template-columns:1fr}
 }
@@ -330,7 +326,7 @@
 }
 
 
-/* Navegación oficial: azul marino como el prototipo, sin modificar NavLinks ni sus contadores. */
+/* Navegación oficial: azul marino, sin modificar NavLinks ni sus contadores. */
 :root[data-cs-theme="light"] .cs > .shell .side {
   background:linear-gradient(177deg,#0d3467 0%,#0a2b57 43%,#071e3e 100%);
   border-right:1px solid #204e82;
@@ -380,8 +376,8 @@
 
 
 /* CYBERSHIELD 2.0 — más azul en las pantallas operativas.
-   Cambios exclusivamente visuales del tema claro; los modos oscuros y EmpresaDemo
-   conservan sus estilos. La sección Catálogo utiliza su propio diseño. */
+   Cambios exclusivamente visuales del tema claro; el modo oscuro se conserva.
+   La sección Catálogo utiliza su propio diseño. */
 :root[data-cs-theme="light"] .cs > .shell{
   background:
     radial-gradient(ellipse at 85% 0%,#d0e7ff 0,transparent 49%),

@@ -1,8 +1,6 @@
-import CyberShieldDesignPreview from "./pages/CyberShieldDesignPreview";
 import { useEffect, useState } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Login } from "./pages/Login";
-import PortalChoicePage from "./pages/PortalChoicePage";
 import { Register } from "./pages/Register";
 import { AppLayout } from "./layout/AppLayout";
 import DashboardPage from "./pages/DashboardPage";
@@ -20,15 +18,6 @@ import CatalogPage from "./pages/CatalogPage";
 import ProtectionProposalsPage from "./pages/ProtectionProposalsPage";
 import CodeSecurityReviewPage from "./pages/CodeSecurityReviewPage";
 import LabPage from "./pages/LabPage";
-import { EmpresaDemoLayout } from "./empresademo/EmpresaDemoLayout";
-import EDLogin from "./pages/empresademo/EDLogin";
-import EDInicio from "./pages/empresademo/EDInicio";
-import EDClientes from "./pages/empresademo/EDClientes";
-import EDDocumentos from "./pages/empresademo/EDDocumentos";
-import EDReportes from "./pages/empresademo/EDReportes";
-import EDPerfil from "./pages/empresademo/EDPerfil";
-import EDRestringido from "./pages/empresademo/EDRestringido";
-import EDAdministracion from "./pages/empresademo/EDAdministracion";
 import ConfigPage from "./pages/ConfigPage";
 import type { User } from "./types";
 
@@ -38,7 +27,7 @@ const readUser = (): User | null => {
 
 function RegisterRoute() {
   const nav = useNavigate();
-  return <Register goLogin={() => nav("/login/cybershield")} onDone={() => nav("/login/cybershield", { state: { notice: "Cuenta creada. Inicia sesión para continuar." } })} />;
+  return <Register goLogin={() => nav("/login")} onDone={() => nav("/login", { state: { notice: "Cuenta creada. Inicia sesión para continuar." } })} />;
 }
 
 function LoginRoute({
@@ -50,7 +39,7 @@ function LoginRoute({
 }) {
   const nav = useNavigate();
   const { state } = useLocation();
-  return <Login notice={sessionNotice || (state as any)?.notice} goRegister={() => nav("/register")} goPortals={() => nav("/login")} onLogin={(u) => { onUser(u); nav("/dashboard"); }} />;
+  return <Login notice={sessionNotice || (state as any)?.notice} goRegister={() => nav("/register")} onLogin={(u) => { onUser(u); nav("/dashboard"); }} />;
 }
 
 export default function App() {
@@ -83,7 +72,7 @@ useEffect(() => {
       "Tu sesión ha expirado. Inicia sesión nuevamente."
     );
 
-    window.location.hash = "#/login/cybershield";
+    window.location.hash = "#/login";
   };
 
   window.addEventListener(
@@ -107,29 +96,10 @@ const guard = (el: JSX.Element) =>
     <div className="cs">
       <HashRouter>
         <Routes>
-          <Route path="/login" element={<PortalChoicePage />} />
-          <Route
-  path="/login/cybershield"
-  element={
-    <LoginRoute
-      onUser={saveUser}
-      sessionNotice={sessionNotice}
-    />
-  }
-/>
+          <Route path="/login" element={<LoginRoute onUser={saveUser} sessionNotice={sessionNotice} />} />
+          <Route path="/login/cybershield" element={<Navigate to="/login" replace />} />
           <Route path="/register" element={<RegisterRoute />} />
 
-          <Route path="/empresa-demo/login" element={<EDLogin />} />
-          <Route element={<EmpresaDemoLayout />}>
-            <Route path="/empresa-demo/inicio" element={<EDInicio />} />
-            <Route path="/empresa-demo/clientes" element={<EDClientes />} />
-            <Route path="/empresa-demo/documentos" element={<EDDocumentos />} />
-            <Route path="/empresa-demo/reportes" element={<EDReportes />} />
-            <Route path="/empresa-demo/perfil" element={<EDPerfil />} />
-            <Route path="/empresa-demo/administracion" element={<EDAdministracion />} />
-            <Route path="/empresa-demo/acceso-restringido" element={<EDRestringido />} />
-          </Route>
-          <Route path="/design-preview" element={guard(<CyberShieldDesignPreview />)} />
           <Route element={guard(<AppLayout user={user!} onLogout={logout} />)}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/servers" element={<ServersView />} />
