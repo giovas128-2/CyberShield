@@ -10,6 +10,7 @@ from typing import Any
 
 from app.services.intelligence.code_review import is_allowed
 from app.services.intelligence.safe_fix_examples import conditional_python_example
+from app.services.intelligence.syntax_validation import check_proposal_syntax
 from app.services.intelligence.local_ollama import (
     LocalAIUnavailable, _call_local, _enabled, _model, local_ai_status,
 )
@@ -126,6 +127,7 @@ def suggest_local_remediation(request: dict) -> dict:
         "example_code": example["code"] if example else None,
         "example_condition": example["condition"] if example else None,
         "input_format": input_format,
+        "syntax_check": check_proposal_syntax(from_path, example["code"] if example else None),
         "steps": [action, "Comprobar el origen y uso de los datos en la función señalada."],
         "tests": [verification],
         "limitations": [
@@ -211,6 +213,9 @@ def suggest_local_remediation(request: dict) -> dict:
             sanitized = [mask_line(row, from_path)[0]
                          for row in advice["replacement_code"].splitlines()]
             advice["replacement_code"] = "\n".join(sanitized)
+        advice["syntax_check"] = check_proposal_syntax(
+            from_path, advice["replacement_code"] or advice["example_code"]
+        )
         return advice
     except (LocalAIUnavailable, OSError, TimeoutError, TypeError, ValueError,
             UnicodeError, json.JSONDecodeError):

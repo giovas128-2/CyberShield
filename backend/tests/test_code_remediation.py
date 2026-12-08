@@ -139,6 +139,58 @@ class CodeRemediationTests(unittest.TestCase):
                 "excerpt": "exec(data)", "input_format": "attacker_script",
             })
 
+    def test_python_syntax_check_valid_without_execution(self):
+        from app.services.intelligence.syntax_validation import check_proposal_syntax
+        result = check_proposal_syntax("app.py", "import ast\nvalue = ast.literal_eval(text)")
+        self.assertEqual(result["status"], "parsed")
+        self.assertFalse(result["executed"])
+        self.assertEqual(result["method"], "python_ast")
+
+    def test_python_syntax_check_reports_invalid_code(self):
+        from app.services.intelligence.syntax_validation import check_proposal_syntax
+        result = check_proposal_syntax("app.py", "def broken(:\n pass")
+        self.assertEqual(result["status"], "syntax_issue")
+        self.assertFalse(result["executed"])
+        self.assertNotIn("def broken", result["message"])
+
+    def test_python_syntax_check_skips_non_python(self):
+        from app.services.intelligence.syntax_validation import check_proposal_syntax
+        result = check_proposal_syntax("code.ts", "let v = 1")
+        self.assertEqual(result["status"], "unsupported")
+
+    def test_redacted_proposal_not_claimed_valid(self):
+        from app.services.intelligence.syntax_validation import check_proposal_syntax
+        result = check_proposal_syntax("app.py", "[POSIBLE DATO SENSIBLE OCULTO]")
+        self.assertEqual(result["status"], "redacted")
+
+    def test_no_code_check_status(self):
+        from app.services.intelligence.syntax_validation import check_proposal_syntax
+        result = check_proposal_syntax("app.py", None)
+        self.assertEqual(result["status"], "no_code")
+
+    def test_conditional_example_syntax_check(self):
+        request = {
+            "file": "demo.py", "line": 2, "rule": "CS-CODE-01",
+            "input_format": "python_literals",
+            "excerpt": "def parse(text: str):\n    return eval(text)",
+        }
+        with patch("app.services.intelligence.code_remediation._enabled", return_value=False):
+            result = suggest_local_remediation(request)
+        self.assertEqual(result["syntax_check"]["status"], "parsed")
+        self.assertFalse(result["syntax_check"]["executed"])
+
+    def test_model_invalid_python_is_explicitly_reported(self):
+        request = {"file": "app.py", "line": 1, "rule": "CS-CODE-01",
+                   "excerpt": "eval(text)"}
+        with patch("app.services.intelligence.code_remediation._enabled", return_value=True), \
+             patch("app.services.intelligence.code_remediation.local_ai_status", return_value={"available": True}), \
+             patch("app.services.intelligence.code_remediation._model", return_value="qwen3:1.7b"), \
+             patch("app.services.intelligence.code_remediation._call_local",
+                   return_value={"response": json.dumps({"replacement_code": "def ("})}):
+            result = suggest_local_remediation(request)
+        self.assertEqual(result["syntax_check"]["status"], "syntax_issue")
+        self.assertFalse(result["automatic_application"])
+
     def test_reject_unknown_rule_and_path(self):
         for path, rule in [("../unsafe.py", "CS-CODE-01"), ("app.py", "CS-CODE-999")]:
             with self.assertRaises(ValueError):
