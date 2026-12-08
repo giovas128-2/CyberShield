@@ -1,0 +1,104 @@
+"""Revisión de fragmentos y propuestas: no requiere Ollama real ni PostgreSQL."""
+import json
+import unittest
+from unittest.mock import patch
+
+from app.services.intelligence.code_review import scan_sources
+from app.services.intelligence.code_remediation import (
+    attach_code_previews, mask_line, suggest_local_remediation,
+)
+
+
+class CodeRemediationTests(unittest.TestCase):
+    def test_previews_keep_lines_and_mark_finding(self):
+        source = {"path": "app.py", "content": "a = 1\nvalue = eval(user)\nc = 3\n"}
+        scan = scan_sources([source])
+        attach_code_previews(scan, [source])
+        item = scan["code_previews"][0]
+        self.assertEqual(item["file"], "app.py")
+        self.assertEqual(item["line"], 2)
+        self.assertTrue(any(row["highlight"] and row["number"] == 2 for row in item["lines"]))
+        self.assertEqual(scan["execution"], "none")
+
+    def test_mask_secrets_and_sensitive_path(self):
+        self.assertEqual(mask_line("api_key = 'dummysecretABCDEFG'", "settings.py")[0],
+                         "[POSIBLE DATO SENSIBLE OCULTO]")
+        self.assertEqual(mask_line("$password = 'dummysecretABCDEFG'", "settings.php")[0],
+                         "[POSIBLE DATO SENSIBLE OCULTO]")
+        self.assertEqual(mask_line("const msg = 'hello';", "config/.env.example")[0],
+                         "[POSIBLE DATO SENSIBLE OCULTO]")
+        source = {"path": "app.py", "content": "token = 'dummysecretABCDEFG'\nexec(user)\n"}
+        scan = scan_sources([source])
+        attach_code_previews(scan, [source])
+        self.assertNotIn("dummysecretABCDEFG", json.dumps(scan["code_previews"]))
+
+    def test_disabled_returns_action_steps_without_call(self):
+        payload = {"file": "app.py", "line": 1, "rule": "CS-CODE-01", "excerpt": "exec(user_input)"}
+        with patch("app.services.intelligence.code_remediation._enabled", return_value=False), \
+             patch("app.services.intelligence.code_remediation._call_local") as model:
+            result = suggest_local_remediation(payload)
+        self.assertEqual(result["mode"], "rules_only")
+        self.assertIsNone(result["replacement_code"])
+        self.assertTrue(result["steps"])
+        self.assertFalse(result["automatic_application"])
+        model.assert_not_called()
+
+    @patch("app.services.intelligence.code_remediation._call_local")
+    @patch("app.services.intelligence.code_remediation._model", return_value="qwen3:1.7b")
+    @patch("app.services.intelligence.code_remediation.local_ai_status", return_value={"available": True})
+    @patch("app.services.intelligence.code_remediation._enabled", return_value=True)
+    def test_local_fix_is_a_non_applied_draft(self, _enabled, _status, _model, call):
+        call.return_value = {"response": json.dumps({
+            "diagnosis": "Evitar ejecutar entradas externas.",
+            "replacement_code": "data = json.loads(user_input)",
+            "steps": ["Importar json y validar el esquema de datos."],
+            "tests": ["Verificar entradas malformadas."],
+            "limitations": ["Requiere adaptar el esquema."],
+        })}
+        result = suggest_local_remediation({
+            "file": "app.py", "line": 2, "rule": "CS-CODE-01",
+            "excerpt": "a = 1\nexec(user_input)",
+        })
+        self.assertEqual(result["mode"], "ollama_local_fix")
+        self.assertFalse(result["automatic_application"])
+        self.assertTrue(result["human_review_required"])
+        self.assertIn("json.loads", result["replacement_code"])
+        prompt = call.call_args.kwargs["body"]
+        self.assertEqual(prompt["model"], "qwen3:1.7b")
+        self.assertEqual(prompt["format"], "json")
+        self.assertFalse(prompt["think"])
+
+    def test_user_supplied_secret_is_masked_before_model(self):
+        payload = {
+            "file": "app.py", "line": 2, "rule": "CS-CODE-01",
+            "excerpt": "password = 'dummysecretABCDEFG'\nexec(user_input)",
+        }
+        with patch("app.services.intelligence.code_remediation._enabled", return_value=True), \
+             patch("app.services.intelligence.code_remediation.local_ai_status", return_value={"available": True}), \
+             patch("app.services.intelligence.code_remediation._model", return_value="qwen3:1.7b"), \
+             patch("app.services.intelligence.code_remediation._call_local", return_value={"response": "{}"}) as model:
+            result = suggest_local_remediation(payload)
+        self.assertNotIn("dummysecretABCDEFG", model.call_args.kwargs["body"]["prompt"])
+        self.assertEqual(result["mode"], "ollama_local_fix")
+
+    def test_reject_unknown_rule_and_path(self):
+        for path, rule in [("../unsafe.py", "CS-CODE-01"), ("app.py", "CS-CODE-999")]:
+            with self.assertRaises(ValueError):
+                suggest_local_remediation({
+                    "file": path, "line": 1, "rule": rule, "excerpt": "exec(user)",
+                })
+
+    def test_invalid_model_json_falls_back(self):
+        with patch("app.services.intelligence.code_remediation._enabled", return_value=True), \
+             patch("app.services.intelligence.code_remediation.local_ai_status", return_value={"available": True}), \
+             patch("app.services.intelligence.code_remediation._model", return_value="qwen3:1.7b"), \
+             patch("app.services.intelligence.code_remediation._call_local", return_value={"response": "unstructured"}):
+            result = suggest_local_remediation({
+                "file": "app.py", "line": 1, "rule": "CS-CODE-01", "excerpt": "exec(user)",
+            })
+        self.assertEqual(result["mode"], "rules_only")
+        self.assertIsNone(result["replacement_code"])
+
+
+if __name__ == "__main__":
+    unittest.main()
