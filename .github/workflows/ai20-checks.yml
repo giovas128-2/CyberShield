@@ -1,0 +1,49 @@
+name: CyberShield AI 2.0 - validaciones
+
+on:
+  pull_request:
+    paths:
+      - "backend/app/services/intelligence/**"
+      - "backend/app/api/intelligence.py"
+      - "backend/tests/**"
+      - "frontend/src/**"
+      - ".github/workflows/ai20-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-analysis-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install minimal test dependencies
+        run: python -m pip install "httpx>=0.28,<1" "sqlalchemy>=2,<3"
+      - name: Run isolated analysis tests
+        env:
+          PYTHONPATH: backend
+          CYBERSHIELD_LOCAL_AI_ENABLED: "0"
+        run: |
+          python -m unittest discover -s backend/tests -p "test_code_review.py" -v
+          python -m unittest discover -s backend/tests -p "test_project_structure.py" -v
+          python -m unittest discover -s backend/tests -p "test_local_code_explanation.py" -v
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Build TypeScript and Vite
+        working-directory: frontend
+        run: npm run build
