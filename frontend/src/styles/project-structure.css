@@ -1,0 +1,38 @@
+.cs-project-map { display: grid; gap: 15px; }
+.cs-project-map-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.cs-project-map-metrics > div { display: grid; gap: 5px; padding: 14px; border-radius: 11px; border: 1px solid #d5e5f8; background: #f4f9ff; color: #173a65; }
+.cs-project-map-metrics > div svg { color: #2271c6; }
+.cs-project-map-metrics > div strong { font-size: 22px; }
+.cs-project-map-metrics > div span { font-size: 11px; color: #617e9e; }
+.cs-project-map-languages { display: flex; flex-wrap: wrap; gap: 7px; }
+.cs-project-map-languages > span { font-size: 11px; background: #eaf3ff; color: #155a9d; border: 1px solid #d2e4f9; padding: 5px 9px; border-radius: 18px; }
+.cs-project-map-body { display: grid; grid-template-columns: minmax(220px, .93fr) minmax(0, 1.07fr); border: 1px solid #d6e5f5; border-radius: 12px; overflow: hidden; min-height: 260px; }
+.cs-project-map-browser { padding: 14px; background: #f6faff; border-right: 1px solid #d6e5f5; min-width: 0; }
+.cs-project-map-browser label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #2c5782; }
+.cs-project-map-browser input { width: 100%; margin: 9px 0; padding: 10px; border-radius: 9px; border: 1px solid #bed6ee; background: #fff; color: #173a65; }
+.cs-project-map-list { display: grid; gap: 5px; max-height: 330px; overflow-y: auto; }
+.cs-project-map-list button { display: flex; align-items: flex-start; gap: 9px; width: 100%; border: 1px solid transparent; border-radius: 9px; padding: 9px; text-align: left; cursor: pointer; background: transparent; color: #234d75; }
+.cs-project-map-list button:hover, .cs-project-map-list button.is-selected { background: #e7f2ff; border-color: #9dc9f3; }
+.cs-project-map-list button > svg { flex: none; margin-top: 2px; }
+.cs-project-map-list button > span { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.cs-project-map-list strong, .cs-project-map-detail h3 { overflow-wrap: anywhere; }
+.cs-project-map-list small { color: #6a83a1; font-size: 11px; }
+.cs-project-map-list em { font-size: 11px; font-style: normal; padding: 3px 7px; border-radius: 10px; background: #ffecda; color: #9a4b19; }
+.cs-project-map-list > p { color: #71849b; font-size: 12px; }
+.cs-project-map-detail { padding: 19px; min-width: 0; color: #1c4268; }
+.cs-project-map-detail h3 { font-size: 17px; margin: 6px 0 12px; color: #15395f; }
+.cs-project-map-detail p { font-size: 12px; line-height: 1.55; color: #536f8c; }
+.cs-project-map-detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.cs-project-map-detail-head small { font-size: 10px; color: #68829f; font-weight: 700; }
+.cs-project-map-parser { border-bottom: 1px solid #e1ecf6; padding-bottom: 12px; }
+.cs-project-map-symbols { display: grid; gap: 6px; max-height: 240px; overflow-y: auto; }
+.cs-project-map-symbols > div { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; padding: 9px; border-radius: 8px; background: #f4f8fd; }
+.cs-project-map-symbols > div span { font-size: 10px; color: #2471ba; text-transform: uppercase; font-weight: 700; }
+.cs-project-map-symbols > div strong { flex: 1; font-size: 12px; overflow-wrap: anywhere; }
+.cs-project-map-symbols > div small { color: #6b8196; }
+.cs-project-map-detail-placeholder { display: inline-flex; padding: 10px; border-radius: 12px; background: #eaf4ff; color: #1d71c7; }
+.cs-project-map-clear { background: #fff; border: 1px solid #bed6ee; color: #155da7; font-size: 12px; cursor: pointer; padding: 8px 10px; border-radius: 8px; margin: 5px 0 12px; }
+.cs-project-map-clear:hover { background: #eaf4ff; }
+.cs-project-map-disclaimer { margin: 0; padding: 10px 12px; font-size: 11px; line-height: 1.5; color: #677f99; background: #f2f6fa; border-radius: 8px; }
+@media (max-width: 950px) { .cs-project-map-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cs-project-map-body { grid-template-columns: minmax(0, 1fr); } .cs-project-map-browser { border-right: 0; border-bottom: 1px solid #d6e5f5; } }
+@media (max-width: 520px) { .cs-project-map-metrics { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .cs-project-map-detail-head { flex-direction: column; } }
