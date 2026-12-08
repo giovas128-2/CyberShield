@@ -31,6 +31,7 @@ jobs:
           python -m unittest discover -s backend/tests -p "test_code_review.py" -v
           python -m unittest discover -s backend/tests -p "test_code_remediation.py" -v
           python -m unittest discover -s backend/tests -p "test_project_structure.py" -v
+          python -m unittest discover -s backend/tests -p "test_project_context.py" -v
           python -m unittest discover -s backend/tests -p "test_local_code_explanation.py" -v
 
   frontend-build:
