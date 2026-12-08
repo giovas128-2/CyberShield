@@ -17,6 +17,7 @@ from app.api.response_actions import router as response_actions_router
 from app.api.device_trust import router as device_trust_router
 from app.api.protections import router as protections_router
 from app.api.lab import router as lab_router
+from app.api.lab_autoclose import router as lab_autoclose_router
 from app.api.intelligence import router as intelligence_router
 
 from app.core.config import FRONTEND_URL
@@ -60,6 +61,7 @@ app.include_router(response_actions_router)
 app.include_router(device_trust_router)
 app.include_router(protections_router)
 app.include_router(lab_router)
+app.include_router(lab_autoclose_router)
 app.include_router(intelligence_router)
 
 

@@ -106,3 +106,8 @@ jacobo_D4/
 
 # Respaldos locales de PostgreSQL
 /backend/backups/
+
+# Respaldos temporales de CyberShield
+*.backup_*
+respaldo_*/
+frontend/dist-before-*/

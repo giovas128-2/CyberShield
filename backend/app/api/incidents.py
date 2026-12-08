@@ -474,7 +474,17 @@ def get_incident_evidence(
         # Fuerza bruta SSH
         # La ejecución real la realiza Wazuh Active Response.
         # -----------------------------------------------------
-        if action_type == "BLOCK_SOURCE_IP":
+        # Inicio de respuesta verificada SC1: receptor HTTP de laboratorio.
+        if action_type == "LAB_HTTP_RATE_LIMIT":
+            tool = "CyberShield Lab Receiver / limitador HTTP aislado"
+            command_display = (
+                "Receptor Ethernet /activity: HTTP 429 tras doce intentos ficticios"
+            )
+            verification_command = (
+                "Receptor verifico rechazo HTTP 429 al decimotercero intento"
+            )
+        # Fin de respuesta verificada SC1.
+        elif action_type == "BLOCK_SOURCE_IP":
             tool = (
                 "Wazuh Active Response / firewall-drop"
             )
@@ -493,6 +503,60 @@ def get_incident_evidence(
         # Abuso / escalación de privilegios
         # Bridge ejecutado con privilegios root.
         # -----------------------------------------------------
+        elif action_type == "LAB_PRIVILEGE_DENY":
+            # SC4: puerta de permisos HTTP del laboratorio, NO usermod/sudo.
+            tool = "CyberShield SC4 Lab / HTTP permission gate"
+            command_display = (
+                "LAB AUTHZ: DENY principal=priv_demo "
+                "operation=lab_admin_write role=viewer"
+            )
+            verification_command = (
+                "LAB: HTTP 403 x2 y backend role gate == DENY"
+            )
+
+        elif action_type == "LAB_EGRESS_POLICY_DENY":
+            # SC5: proxy HTTP ficticio, nunca iptables ni Suricata.
+            tool = "CyberShield SC5 Lab / HTTP egress policy gate"
+            command_display = (
+                "LAB EGRESS PROXY: DENY declared_destination="
+                f"{target}; HTTP 403; forwarded=0"
+            )
+            verification_command = (
+                "LAB: 12 HTTP beacons + 1 HTTP 403 de proxy; "
+                "comprobar política de salida del laboratorio"
+            )
+
+        elif action_type == "LAB_TRANSFER_QUOTA_DENY":
+            # SC6: cuota sobre datos sintéticos del receptor; no bloqueo externo.
+            tool = "CyberShield SC6 Lab / HTTP data-transfer quota"
+            command_display = (
+                "LAB SC6 QUOTA: 32768 B allowed; block next 8192 B with HTTP 403"
+            )
+            verification_command = (
+                "LAB SC6: 4 SHA-256 DEMO verificados; "
+                "quinto bloque rechazado HTTP 403, sin reenvío externo"
+            )
+
+        elif action_type == "LAB_RENAME_GUARD":
+            # SC7 solo rechaza renombres ficticios en receptor HTTP.
+            tool = "CyberShield SC7 Lab / HTTP rename guard"
+            command_display = (
+                "LAB SC7 RENAME-GUARD: 12 renombres DEMO; denegar intento 13 HTTP 423"
+            )
+            verification_command = (
+                "LAB SC7: SHA-256 de 12 archivos intactos y señuelo 13 sin renombrar"
+            )
+
+        elif action_type == "LAB_LATERAL_SSH_DENY":
+            # SC8 solo verifica restricción de salto SSH simulado en HTTP LAB.
+            tool = "CyberShield SC8 Lab / fictitious lateral SSH gate"
+            command_display = (
+                "LAB SC8: 8 consultas DEMO y 2 intentos SSH ficticios denegados HTTP 403"
+            )
+            verification_command = (
+                "LAB SC8: backend verifica política viewer + destino .invalid; sin SSH real"
+            )
+
         elif action_type == "TEMPORARY_ACCOUNT_LOCK":
             tool = (
                 "CyberShield Privilege Response Bridge"
@@ -586,22 +650,22 @@ def get_incident_evidence(
         # SC3 - Cambio no autorizado de archivo crítico
         # -----------------------------------------------------
         elif action_type == "PROTECT_CRITICAL_FILE":
-            tool = (
-                "CyberShield SC2-SC3-SC5 Response Bridge / "
-                "Filesystem permissions"
-            )
-
-            command_display = (
-                f"chmod 0444 {target}"
-            )
-
-            verification_command = (
-                f"stat {target}"
-            )
-
-            rollback_command = (
-                f"chmod 0644 {target}"
-            )
+            if (response_action.result or "").startswith("[SC3_LAB_FILESYSTEM]"):
+                tool = "CyberShield SC3 Lab / Python os.chmod"
+                command_display = f"Python: os.chmod({target!r}, 0o444)"
+                verification_command = (
+                    f"Python: stat.S_IMODE({target!r}) == 0o444 "
+                    "y SHA-256 coincidente"
+                )
+                rollback_command = f"Python: os.chmod({target!r}, 0o600)"
+            else:
+                tool = (
+                    "CyberShield SC2-SC3-SC5 Response Bridge / "
+                    "Filesystem permissions"
+                )
+                command_display = f"chmod 0444 {target}"
+                verification_command = f"stat {target}"
+                rollback_command = f"chmod 0644 {target}"
 
         # -----------------------------------------------------
         # SC5 - Conexión saliente sospechosa
@@ -846,3 +910,49 @@ def get_incident_evidence(
 
         "timeline": timeline,
     }
+
+@router.get("/{incident_id}/analysis")
+def get_incident_analysis(
+    incident_id: int,
+    db: Session = Depends(get_db),
+    _reviewer = Depends(require_roles("admin", "engineer")),
+    use_ai: bool = False,
+):
+    """Análisis explicable de un incidente existente; exclusivamente SELECT."""
+    from app.services.intelligence.incident_analysis import analyze_incident
+
+    if incident_id < 1:
+        raise HTTPException(status_code=422, detail="ID de incidente inválido")
+    incident = db.query(Incident).filter(Incident.id == incident_id).first()
+    if incident is None:
+        raise HTTPException(status_code=404, detail="Incidente no encontrado")
+    event = db.query(Event).filter(Event.id == incident.event_id).first()
+    if event is None:
+        raise HTTPException(status_code=404, detail="Evento asociado no encontrado")
+    mitre = (
+        db.query(IncidentMitre)
+        .filter(IncidentMitre.incident_id == incident_id)
+        .order_by(IncidentMitre.is_primary.desc(), IncidentMitre.id.asc())
+        .first()
+    )
+    response = (
+        db.query(ResponseAction)
+        .filter(ResponseAction.incident_id == incident_id)
+        .order_by(ResponseAction.id.desc())
+        .first()
+    )
+    incident_record = {"id": incident.id, "severity": incident.severity, "status": incident.status}
+    event_record = {
+        "event_type": event.event_type, "source": event.source,
+        "scope": event.scope, "details": event.details,
+    }
+    mitre_record = ({
+        "technique_id": mitre.technique_id,
+        "technique_name": mitre.technique_name,
+        "tactic": mitre.tactic,
+    } if mitre else None)
+    response_record = ({"status": response.status} if response else None)
+    from app.services.intelligence.incident_ai import generate_incident_explanation
+    analysis = analyze_incident(incident_record, event_record, mitre_record, response_record)
+    analysis.update(generate_incident_explanation(analysis, enabled=use_ai))
+    return analysis
