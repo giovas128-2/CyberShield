@@ -76,6 +76,8 @@ CODE_EXAMPLES = {
     "CS-CODE-06": "Ejemplo orientativo: obtener la clave del gestor de secretos o de una variable de entorno; nunca guardarla en el código.",
     "CS-CODE-07": "Ejemplo orientativo en PHP: $clave = getenv('STRIPE_SECRET_KEY'); comprobar su presencia sin imprimirla.",
     "CS-CODE-08": "Ejemplo orientativo en PHP, DESPUÉS de migrar cuentas antiguas: password_verify($contrasena, $hash_guardado).",
+    "CS-CODE-09": "Ejemplo orientativo: valida datos JSON mediante un esquema en lugar de deserializar objetos arbitrarios.",
+    "CS-CODE-10": "Ejemplo orientativo: para contraseñas utiliza Argon2id o un hash adaptativo; distingue este caso de checksums no sensibles.",
 }
 
 

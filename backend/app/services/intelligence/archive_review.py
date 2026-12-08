@@ -13,6 +13,7 @@ import stat
 import zipfile
 from typing import Any
 
+from app.services.intelligence.project_structure import build_project_map
 from app.services.intelligence.code_review import (
     MAX_BYTES_PER_FILE, MAX_FILES, MAX_TOTAL,
     is_allowed, scan_sources,
@@ -133,6 +134,7 @@ def analyze_zip(raw: bytes) -> tuple[dict[str, Any], list[dict[str, str]]]:
     scan: dict[str, Any] = {
         "source":"zip_static_rules", "files_scanned":len(sources),
         "files":[f["path"] for f in sources], "findings":findings,
+        "project_map": build_project_map(sources, findings),
         "findings_total":len(findings), "findings_limited":limit_reached,
         "execution":"none", "incidents_created":0, "archive":counts,
         "note":(

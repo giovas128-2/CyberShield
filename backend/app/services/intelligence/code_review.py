@@ -9,6 +9,8 @@ from typing import Any
 
 import httpx
 
+from app.services.intelligence.project_structure import build_project_map
+
 MAX_FILES = 20
 MAX_BYTES_PER_FILE = 60_000
 MAX_TOTAL = 180_000
@@ -39,6 +41,12 @@ PATTERNS = (
     ("CS-CODE-08", "high", "Compatibilidad heredada con contraseña en texto plano",
      r"""['"]permitir_password_texto['"]\s*=>\s*true\b|hash_equals\s*\(\s*\$guardada\s*,\s*\$contrasena""", "CWE-256",
      "Migra cuentas antiguas a hashes con password_hash/password_verify y desactiva la comparación en texto claro."),
+    ("CS-CODE-09", "high", "Deserialización potencialmente insegura",
+     r"\bpickle\.(?:load|loads)\s*\(|\byaml\.unsafe_load\s*\(", "CWE-502",
+     "No deserialices datos de origen no confiable con pickle o unsafe_load. Usa formatos validados."),
+    ("CS-CODE-10", "medium", "Algoritmo de hash heredado",
+     r"\bhashlib\.(?:md5|sha1)\s*\(|\bcreateHash\s*\(\s*['\"](?:md5|sha1)['\"]", "CWE-327",
+     "Comprueba el uso: MD5/SHA-1 no son adecuados para firmas ni contraseñas. Para contraseñas usa hashes adaptativos."),
 )
 
 def is_allowed(path: str) -> bool:
@@ -55,6 +63,8 @@ def scan_sources(files: list[dict[str, str]]) -> dict[str, Any]:
     total = 0
     findings: list[dict[str, Any]] = []
     inspected: list[str] = []
+    reviewed_sources: list[dict[str, str]] = []
+    limited = False
     for item in files:
         path, content = item.get("path"), item.get("content")
         if not isinstance(path, str) or not isinstance(content, str) or not is_allowed(path):
@@ -64,6 +74,7 @@ def scan_sources(files: list[dict[str, str]]) -> dict[str, Any]:
         if size > MAX_BYTES_PER_FILE or total > MAX_TOTAL:
             raise ValueError("Archivos demasiado grandes para una revisión segura")
         inspected.append(path)
+        reviewed_sources.append({"path": path, "content": content})
         for number, line in enumerate(content.splitlines(), 1):
             if len(line) > 3000:
                 continue
@@ -79,15 +90,21 @@ def scan_sources(files: list[dict[str, str]]) -> dict[str, Any]:
                         "verification": "unverified",
                     })
                     if len(findings) >= 100:
+                        limited = True
                         break
-            if len(findings) >= 100:
+            if limited:
                 break
+        if limited:
+            break
     return {
         "source": "static_rules",
         "files_scanned": len(inspected), "files": inspected,
         "findings": findings, "findings_total": len(findings),
+        "findings_limited": limited,
+        "project_map": build_project_map(reviewed_sources, findings),
         "execution": "none", "incidents_created": 0,
-        "note": "Resultados preliminares: las coincidencias no demuestran explotación.",
+        "note": "Resultados preliminares: las coincidencias no demuestran explotación."
+                + (" Se alcanzó el límite de 100 hallazgos y el escaneo puede ser parcial." if limited else ""),
     }
 
 def github_public_files(owner: str, repo: str, branch: str = "") -> list[dict[str, str]]:

@@ -40,6 +40,14 @@ RULES = {
         "Se encontró código compatible con comparación heredada de contraseñas sin hash; verificar si la opción está activada.",
         "Migrar credenciales heredadas a password_hash y verificar únicamente con password_verify.",
         "Probar migración de cuentas de laboratorio y confirmar que la autenticación ya no acepte contraseñas almacenadas en texto claro."),
+    "CS-CODE-09": ("Revisar deserialización insegura", "high", "CWE-502",
+        "Se encontró una llamada de deserialización que exige verificar el origen de los datos.",
+        "No usar pickle ni carga YAML insegura para entradas no confiables; utilizar formatos seguros con validación.",
+        "Seguir la procedencia del dato y probar la validación sin ejecutar contenido ajeno."),
+    "CS-CODE-10": ("Actualizar algoritmos de hash cuando protejan seguridad", "medium", "CWE-327",
+        "Se encontró MD5 o SHA-1; podría ser aceptable para una suma de comprobación no sensible.",
+        "Usar criptografía vigente para protección de integridad y hashes adaptativos para contraseñas.",
+        "Revisar el propósito del hash y comprobar que no se use para contraseñas o firmas."),
 }
 LANGUAGES = {
     ".py": "Python", ".php": "PHP", ".ts": "TypeScript", ".tsx": "TypeScript/TSX",

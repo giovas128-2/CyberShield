@@ -435,7 +435,7 @@ def review_github_repository(
             status_code=502,
             detail="No se pudo leer el repositorio público. Comprueba nombre, rama y conectividad.",
         )
-    scan["analysis"] = explain_with_llm(scan, payload.use_ai)
+    scan["analysis"] = explain_with_llm(scan, payload.use_ai, sources)
     from app.services.intelligence.project_advisor import project_advice
     scan["project_advice"] = project_advice(
         scan, scan["files"], payload.context.model_dump() if payload.context else None
