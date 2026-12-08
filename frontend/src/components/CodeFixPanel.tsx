@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BrainCircuit, ClipboardCopy, Download, GitCompareArrows, Loader2, ShieldCheck, AlertTriangle } from "lucide-react";
 import { api, ApiError } from "../api/client";
+import { diffCodeFragments } from "../utils/codeDiff";
 import "../styles/code-fix-panel.css";
 
 export type CodePreview = {
@@ -21,6 +22,13 @@ type FixProposal = {
   replacement_code: string | null;
   example_code?: string | null;
   example_condition?: string | null;
+  syntax_check?: {
+    status: "parsed" | "syntax_issue" | "unsupported" | "no_code" | "redacted";
+    method: string;
+    executed: boolean;
+    message: string;
+    line?: number | null;
+  };
   steps: string[]; tests: string[]; limitations: string[];
   automatic_application: boolean; human_review_required: boolean;
   note: string;
@@ -36,6 +44,11 @@ export default function CodeFixPanel({
   const [inputFormat, setInputFormat] = useState("unspecified");
   const shownCode = proposal?.replacement_code || proposal?.example_code || null;
   const conditionalOnly = Boolean(proposal?.example_code && !proposal?.replacement_code);
+  const syntaxStatus = proposal?.syntax_check?.status;
+  const invalidSyntax = syntaxStatus === "syntax_issue" || syntaxStatus === "redacted";
+  const visualDiff = preview && shownCode
+    ? diffCodeFragments(preview.lines.map(row => row.text), shownCode.split("\n"), preview.start_line)
+    : null;
 
   async function generate() {
     if (!preview || loading) return;
@@ -55,7 +68,7 @@ export default function CodeFixPanel({
   }
 
   async function copyCode() {
-    if (!shownCode) return;
+    if (!shownCode || invalidSyntax) return;
     try {
       await navigator.clipboard.writeText(shownCode);
       setCopied(true);
@@ -71,6 +84,7 @@ export default function CodeFixPanel({
       "Archivo: " + finding.file + ":" + finding.line,
       "Regla: " + finding.rule + " / " + finding.cwe,
       "", "DIAGNÓSTICO", proposal.diagnosis,
+      "", "SINTAXIS DEL FRAGMENTO", proposal.syntax_check?.message || "Sin revisión sintáctica.",
       "", conditionalOnly ? "EJEMPLO CONDICIONAL, NO PARCHE CONFIRMADO" : "CÓDIGO PROPUESTO SIN VERIFICAR", shownCode || "(sin código propuesto)",
       "", ...(conditionalOnly ? ["CONDICIÓN", proposal.example_condition || "Verificar el formato real de entrada."] : []),
       "", "PASOS", ...proposal.steps.map((step, i) => String(i + 1) + ". " + step),
@@ -141,12 +155,44 @@ export default function CodeFixPanel({
     {conditionalOnly && <p className="cs-codefix-notice"><AlertTriangle size={16}/>
       <span><strong>Ejemplo condicionado, no corrección confirmada.</strong> {proposal?.example_condition}</span>
     </p>}
+    {proposal?.syntax_check && <div className={"cs-codefix-syntax " + proposal.syntax_check.status} role="status">
+      {proposal.syntax_check.status === "parsed" ? <ShieldCheck size={17}/>
+        : <AlertTriangle size={17}/>}
+      <span>
+        <strong>{proposal.syntax_check.status === "parsed" ? "Estructura sintáctica Python reconocida (AST)"
+          : proposal.syntax_check.status === "syntax_issue" ? "Sintaxis Python pendiente de corrección"
+          : proposal.syntax_check.status === "redacted" ? "Sintaxis no comprobable: contenido oculto"
+          : proposal.syntax_check.status === "unsupported" ? "Sintaxis no comprobada para este lenguaje"
+          : "Sin código que comprobar"}</strong>
+        {proposal.syntax_check.line && " · Línea del fragmento: " + proposal.syntax_check.line}
+        <small>{proposal.syntax_check.message}</small>
+      </span>
+    </div>}
+    {visualDiff && <section className="cs-codefix-diff" aria-label="Diferencias visuales entre fragmentos">
+      <div className="cs-codefix-diff-header">
+        <h5><GitCompareArrows size={16}/> Diferencias visuales entre fragmentos</h5>
+        <div><span className="cs-codefix-minus">-{visualDiff.removed}</span>
+          <span className="cs-codefix-plus">+{visualDiff.added}</span></div>
+      </div>
+      <p>Rojo: líneas de la vista original. Verde: líneas del borrador. Comparación aproximada,
+        NO un parche aplicable al archivo completo.</p>
+      <div className="cs-codefix-diff-lines">
+        {visualDiff.lines.map((line, index) => <div className={"cs-codefix-diff-line " + line.kind} key={index}>
+          <span>{line.before ?? "·"}</span>
+          <span>{line.after ?? "·"}</span>
+          <b>{line.kind === "added" ? "+" : line.kind === "removed" ? "−" : " "}</b>
+          <code>{line.text || " "}</code>
+        </div>)}
+      </div>
+      {visualDiff.truncated && <p>Comparación acotada a los primeros 120 renglones por fragmento.</p>}
+    </section>}
     <div className="cs-codefix-buttons">
       <button type="button" className="cs-codefix-main" onClick={generate} disabled={loading}>
         {loading ? <><Loader2 size={16} className="spin"/> Generando con Ollama...</>
           : <><BrainCircuit size={16}/> {proposal ? "Volver a generar propuesta" : "Generar propuesta con IA local"}</>}
       </button>
-      {shownCode && <button type="button" onClick={copyCode}>
+      {shownCode && <button type="button" onClick={copyCode} disabled={invalidSyntax}
+        title={invalidSyntax ? "Revisa primero la sintaxis antes de copiar el código" : undefined}>
         <ClipboardCopy size={15}/> {copied ? "Copiado" : conditionalOnly ? "Copiar ejemplo" : "Copiar propuesta"}</button>}
       {proposal && <button type="button" onClick={downloadDraft}>
         <Download size={15}/> Descargar borrador</button>}

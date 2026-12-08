@@ -35,3 +35,26 @@
 .cs-codefix-format label { color:#175b94; font-weight:750; font-size:12px; }
 .cs-codefix-format select { border:1px solid #b9d3ef; border-radius:8px; background:#fff; padding:10px; color:#224e79; font:inherit; font-size:12px; max-width:100%; }
 .cs-codefix-format p { color:#647f99; line-height:1.5; font-size:11px; margin:0; }
+
+.cs-codefix-syntax { display:flex; gap:10px; align-items:flex-start; border:1px solid #d3e2f0; background:#eef5fd; color:#27577e; border-radius:10px; margin:12px 0; padding:12px; font-size:12px; }
+.cs-codefix-syntax svg { flex:none; margin-top:2px; }
+.cs-codefix-syntax span { display:grid; gap:6px; }
+.cs-codefix-syntax small { font-size:11px; font-weight:400; line-height:1.5; }
+.cs-codefix-syntax.parsed { background:#eef9f1; border-color:#bce5cc; color:#167049; }
+.cs-codefix-syntax.syntax_issue,.cs-codefix-syntax.redacted { background:#fff2eb; border-color:#efc9ae; color:#a24f25; }
+.cs-codefix-diff { margin:13px 0; padding:12px; background:#fff; border:1px solid #d5e4f3; border-radius:11px; min-width:0; }
+.cs-codefix-diff-header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
+.cs-codefix-diff-header h5 { margin:0; display:flex; align-items:center; gap:7px; font-size:12px; color:#1c5c93; }
+.cs-codefix-diff-header>div { display:flex; gap:7px; font:700 12px "Consolas",monospace; }
+.cs-codefix-minus { color:#aa353e; } .cs-codefix-plus { color:#12824b; }
+.cs-codefix-diff>p { font-size:11px; line-height:1.5; color:#72859a; margin:5px 0 9px; }
+.cs-codefix-diff-lines { max-height:360px; overflow:auto; border:1px solid #e0e8f1; border-radius:8px; }
+.cs-codefix-diff-line { display:grid; grid-template-columns:35px 35px 20px minmax(0,1fr); font:11px/1.65 "Consolas","Liberation Mono",monospace; }
+.cs-codefix-diff-line>span { text-align:right; padding:2px 5px; border-right:1px solid #dce6ef; color:#8493a3; user-select:none; }
+.cs-codefix-diff-line>b { padding:2px 4px; font:inherit; user-select:none; }
+.cs-codefix-diff-line>code { display:block; padding:2px 7px; color:#20405c; font:inherit; white-space:pre-wrap; overflow-wrap:anywhere; }
+.cs-codefix-diff-line.added { background:#e7f7e9; }
+.cs-codefix-diff-line.removed { background:#ffeded; }
+.cs-codefix-diff-line.added>b { color:#13814f; }
+.cs-codefix-diff-line.removed>b { color:#b23f4d; }
+.cs-codefix-buttons button:disabled { opacity:.55; cursor:not-allowed; }
