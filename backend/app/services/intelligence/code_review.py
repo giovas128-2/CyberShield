@@ -18,14 +18,14 @@ ALLOWED_EXTENSIONS = (".py", ".js", ".jsx", ".ts", ".tsx", ".php", ".java", ".go
 IGNORED_PARTS = {"node_modules", "vendor", "dist", "build", ".git", "venv", ".venv", "coverage", "tests", "__tests__"}
 PATTERNS = (
     ("CS-CODE-01", "critical", "Posible ejecución de código dinámico",
-     r"\beval\s*\(|\bexec\s*\(|\bnew\s+Function\s*\(", "CWE-95",
-     "Evita evaluar cadenas externas; utiliza parsers y operaciones permitidas."),
+     r"(?<![\w.$>:])(?:eval|exec)\s*\(|\bnew\s+Function\s*\(", "CWE-95",
+     "Distingue eval/exec directos de métodos de bibliotecas. Para cadenas externas utiliza parsers y operaciones permitidas."),
     ("CS-CODE-02", "high", "Comando del sistema con shell habilitada",
      r"\bshell\s*=\s*True\b|\b(?:exec|system)\s*\(\s*\$_(?:GET|POST|REQUEST)", "CWE-78",
      "Evita ejecutar órdenes construidas con datos externos y usa APIs seguras."),
     ("CS-CODE-03", "high", "Posible consulta SQL por concatenación",
-     r"\b(?:SELECT|INSERT|UPDATE|DELETE)\b.{0,120}(?:\+|\$\{|\{\w+\}|\$_(?:GET|POST))", "CWE-89",
-     "Usa consultas parametrizadas y valida los datos de entrada."),
+     r"\b(?:SELECT\b[^\r\n]{0,90}?\bFROM\b|INSERT\s+INTO\b|UPDATE\s+[A-Za-z_]\w*\s+SET\b|DELETE\s+FROM\b)[^\r\n]{0,120}(?:\+|\$\{|\{\w+\}|\$_(?:GET|POST))", "CWE-89",
+     "Si es SQL real y recibe datos externos, usa consultas parametrizadas; verifica el contexto de la coincidencia."),
     ("CS-CODE-04", "medium", "Verificación TLS deshabilitada",
      r"verify\s*=\s*False\b|rejectUnauthorized\s*:\s*false", "CWE-295",
      "Mantén la validación de certificados TLS habilitada."),

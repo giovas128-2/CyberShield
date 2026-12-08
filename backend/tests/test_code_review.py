@@ -13,6 +13,40 @@ class CodeReviewTests(unittest.TestCase):
         self.assertEqual(data["findings"][0]["rule"], "CS-CODE-01")
         self.assertEqual(data["incidents_created"], 0)
 
+    def test_sqlite_pdo_exec_is_not_dynamic_code(self):
+        sample = "$database->exec('PRAGMA foreign_keys = ON');\n" + (
+            "$database->exec(\n'CREATE TABLE IF NOT EXISTS users ('\n);\n"
+        )
+        scan = scan_sources([{"path": "backend/public/api.php", "content": sample}])
+        self.assertFalse(any(f["rule"] == "CS-CODE-01" for f in scan["findings"]))
+
+    def test_regexp_exec_is_not_dynamic_code(self):
+        sample = (
+            "const a = /^(\\d{4})$/.exec(task.fecha);\n"
+            "const b = /^[01]\\d$/.exec(task.hora);\n"
+        )
+        scan = scan_sources([{"path": "src/services/localReminders.ts", "content": sample}])
+        self.assertFalse(any(f["rule"] == "CS-CODE-01" for f in scan["findings"]))
+
+    def test_delete_in_template_message_is_not_sql(self):
+        sample = 'const message = `Delete the /' + "${exampleDir}" + ' directory`;'
+        scan = scan_sources([{"path": "scripts/reset-project.js", "content": sample}])
+        self.assertFalse(any(f["rule"] == "CS-CODE-03" for f in scan["findings"]))
+
+    def test_actual_sql_concatenation_still_flagged(self):
+        sql = 'sql = "SELECT * FROM users WHERE id=" + user_id'
+        scan = scan_sources([{"path": "queries.py", "content": sql}])
+        self.assertTrue(any(f["rule"] == "CS-CODE-03" for f in scan["findings"]))
+
+    def test_actual_sql_delete_concatenation_still_flagged(self):
+        sql = 'query = "DELETE FROM users WHERE id=" + supplied_id'
+        scan = scan_sources([{"path": "queries.py", "content": sql}])
+        self.assertTrue(any(f["rule"] == "CS-CODE-03" for f in scan["findings"]))
+
+    def test_python_exec_still_flagged(self):
+        scan = scan_sources([{"path": "unsafe.py", "content": "exec(user_input)"}])
+        self.assertTrue(any(f["rule"] == "CS-CODE-01" for f in scan["findings"]))
+
     def test_find_tls_disabled(self):
         data = scan_sources([{"path": "api.py", "content": "requests.get(url, verify=False)"}])
         self.assertTrue(any(x["cwe"] == "CWE-295" for x in data["findings"]))

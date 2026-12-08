@@ -465,7 +465,7 @@ export default function CodeSecurityReviewPage() {
                   <div className="cs-audit-finding-details">
                     <div className="cs-audit-recommendation"><CheckCircle2 size={19}/><div><strong>Recomendación</strong><p>{item.recommendation}</p></div></div>
                     {item.evidence && <div className="cs-audit-finding-note"><Info size={15}/><span>{item.evidence}</span></div>}
-                    {item.verification && <div className="cs-audit-finding-note"><CircleHelp size={15}/><span>{item.verification}</span></div>}
+                    {item.verification && <div className="cs-audit-finding-note"><CircleHelp size={15}/><span>{item.verification === "unverified" ? "Pendiente de verificación humana" : item.verification}</span></div>}
                   </div>
                 </article>)}
               </div>}
