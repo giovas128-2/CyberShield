@@ -11,6 +11,7 @@ from typing import Any
 from app.services.intelligence.code_review import is_allowed
 from app.services.intelligence.project_context import build_project_context, safe_names
 from app.services.intelligence.safe_fix_examples import conditional_python_example, conditional_php_example
+from app.services.intelligence.multilang_fixes import (secure_reference_for, actionable_guidance, language_of)
 from app.services.intelligence.syntax_validation import check_proposal_syntax
 from app.services.intelligence.local_ollama import (
     LocalAIUnavailable, _call_local, _enabled, _model, local_ai_status,
@@ -135,6 +136,9 @@ def suggest_local_remediation(request: dict) -> dict:
     example = conditional_python_example(from_path, rule, sample, input_format)
     if example is None:
         example = conditional_php_example(from_path, rule, sample)
+    if example is None:
+        example = secure_reference_for(from_path, rule)
+    guidance = actionable_guidance(rule, language_of(from_path))
     # Una coincidencia de SQL dinámico en PHP no demuestra entrada maliciosa.
     # Para generar un parche real hace falta trazar variables, consultas y
     # parámetros PDO, información que no cabe en el fragmento mostrado.
@@ -162,6 +166,8 @@ def suggest_local_remediation(request: dict) -> dict:
         "no_code_reason": sql_no_code_reason,
         "example_code": example["code"] if example else None,
         "example_condition": example["condition"] if example else None,
+        "example_source": example.get("source", "conditional_example") if example else None,
+        "example_language": example.get("language", language_of(from_path)) if example else language_of(from_path),
         "input_format": input_format,
         "context_used": project_context,
         "syntax_check": check_proposal_syntax(from_path, example["code"] if example else None),
@@ -172,14 +178,14 @@ def suggest_local_remediation(request: dict) -> dict:
                 "Verificar que los VALORES externos se enlazan por PDO->prepare() y execute() y no se concatenan.",
                 "Si los fragmentos ya están controlados y parametrizados, documentar la alerta como no confirmada; no sustituir la consulta a ciegas.",
             ] if php_sql_review else
-            [action, "Comprobar el origen y uso de los datos en la función señalada."]
+            guidance["steps"]
         ),
         "tests": (
             [
                 "Probar filtros permitidos y valores fuera de la lista sin alterar la estructura de SQL.",
                 "Comprobar que cualquier dato externo se transmite mediante parámetros, no como nombres de tablas ni columnas.",
                 "Verificar resultados y autorización con una base de pruebas sin datos reales.",
-            ] if php_sql_review else [verification]
+            ] if php_sql_review else guidance["tests"]
         ),
         "limitations": [
             "Coincidencia de patrón no verificada; puede ser un falso positivo.",
@@ -210,7 +216,9 @@ def suggest_local_remediation(request: dict) -> dict:
                 "ataque, afirmaciones de compilación o pruebas realizadas. "
                 "Imports, nombres de dependencias y archivos vecinos son pistas "
                 "estáticas, no prueban instalaciones ni relaciones reales. "
-                "Sin formato declarado ni contexto suficiente, evita inventar código. "
+                "Siempre da pasos y pruebas concretas para este lenguaje; no consejos vagos. "
+                "Si no justificas un reemplazo, no inventes parches al proyecto. "
+                "Sin formato declarado ni contexto suficiente, evita inventar código. 
                 "Un ejemplo condicional no es un parche comprobado. "
                 "Las recomendaciones son borradores, no cambios aplicados."
             ),
