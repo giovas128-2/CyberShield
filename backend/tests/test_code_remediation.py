@@ -269,7 +269,8 @@ class CodeRemediationTests(unittest.TestCase):
         }
         with patch("app.services.intelligence.code_remediation._enabled", return_value=False):
             result = suggest_local_remediation(payload)
-        self.assertIsNone(result["example_code"])
+        self.assertIn("prepare($sql)", result["example_code"])
+        self.assertIn("NO PARCHE", result["example_condition"])
 
     def test_php_ambiguous_sql_gives_specific_review_not_fabricated_patch(self):
         payload = {
@@ -283,7 +284,8 @@ class CodeRemediationTests(unittest.TestCase):
         with patch("app.services.intelligence.code_remediation._enabled", return_value=False):
             result = suggest_local_remediation(payload)
         self.assertIsNone(result["replacement_code"])
-        self.assertIsNone(result["example_code"])
+        self.assertIn("prepare($sql)", result["example_code"])
+        self.assertIn("NO PARCHE", result["example_condition"])
         self.assertIn("PDO->prepare()", result["no_code_reason"])
         self.assertIn("$where", result["no_code_reason"])
         self.assertGreaterEqual(len(result["steps"]), 3)
@@ -309,6 +311,40 @@ class CodeRemediationTests(unittest.TestCase):
             result = suggest_local_remediation(payload)
         self.assertIsNone(result["replacement_code"])
         self.assertIn("construcción dinámica", result["no_code_reason"])
+        self.assertEqual(result["mode"], "ollama_local_fix")
+
+    def test_multilanguage_fallback_for_sql(self):
+        for path in ("query.php", "query.py", "query.js", "query.ts",
+                     "App.tsx", "Query.java", "query.rb", "query.go"):
+            with self.subTest(path=path), patch(
+                "app.services.intelligence.code_remediation._enabled", return_value=False
+            ):
+                result = suggest_local_remediation({
+                    "file": path, "line": 1, "rule": "CS-CODE-03",
+                    "excerpt": "SELECT id FROM pedidos WHERE $where",
+                })
+            self.assertTrue(result["example_code"])
+            self.assertIn("NO PARCHE", result["example_condition"])
+            self.assertTrue(result["steps"])
+            self.assertFalse(result["automatic_application"])
+            self.assertEqual(result["example_source"], "security_reference")
+
+    def test_php_sql_reference_when_ollama_abstains(self):
+        payload = {
+            "file": "MotoShop_Alwaysdata/includes/analitica.php",
+            "line": 32, "rule": "CS-CODE-03",
+            "excerpt": '$rows=$fetch("SELECT id FROM pedidos WHERE $w",$params);',
+        }
+        with patch("app.services.intelligence.code_remediation._enabled", return_value=True), \
+             patch("app.services.intelligence.code_remediation.local_ai_status", return_value={"available": True}), \
+             patch("app.services.intelligence.code_remediation._model", return_value="qwen3:1.7b"), \
+             patch("app.services.intelligence.code_remediation._call_local", return_value={
+                 "response": '{"replacement_code": "", "steps": []}'
+             }):
+            result = suggest_local_remediation(payload)
+        self.assertIsNone(result["replacement_code"])
+        self.assertIn("NO PARCHE", result["example_condition"])
+        self.assertIn("prepare($sql)", result["example_code"])
         self.assertEqual(result["mode"], "ollama_local_fix")
 
     def test_reject_unknown_rule_and_path(self):
