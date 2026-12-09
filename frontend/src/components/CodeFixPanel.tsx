@@ -34,6 +34,8 @@ type FixProposal = {
   replacement_code: string | null;
   example_code?: string | null;
   example_condition?: string | null;
+  example_source?: string | null;
+  example_language?: string;
   no_code_reason?: string;
   syntax_check?: {
     status: "parsed" | "syntax_issue" | "unsupported" | "no_code" | "redacted";
@@ -185,7 +187,7 @@ export default function CodeFixPanel({
         </div>
       </div>
       <div className="cs-codefix-column">
-        <h5>Código propuesto · borrador</h5>
+        <h5>{conditionalOnly ? "Patrón seguro de referencia · no es parche" : "Código propuesto · borrador"}</h5>
         {shownCode
           ? <pre className="cs-codefix-replacement"><code>{shownCode}</code></pre>
           : <div className="cs-codefix-placeholder">
@@ -199,7 +201,7 @@ export default function CodeFixPanel({
       </div>
     </div>
     {conditionalOnly && <p className="cs-codefix-notice"><AlertTriangle size={16}/>
-      <span><strong>Ejemplo condicionado, no corrección confirmada.</strong> {proposal?.example_condition}</span>
+      <span><strong>{proposal?.example_source === "security_reference" ? "Patrón educativo para este lenguaje, no sustitución del proyecto." : "Ejemplo condicionado, no corrección confirmada."}</strong> {proposal?.example_condition}</span>
     </p>}
     {proposal?.syntax_check && <div className={"cs-codefix-syntax " + proposal.syntax_check.status} role="status">
       {proposal.syntax_check.status === "parsed" ? <ShieldCheck size={17}/>
