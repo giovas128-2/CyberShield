@@ -404,6 +404,8 @@ def review_code_files(
     try:
         sources = [item.model_dump() for item in payload.files]
         scan = scan_sources(sources)
+        from app.services.intelligence.code_remediation import attach_code_previews
+        attach_code_previews(scan, sources)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     scan["analysis"] = explain_with_llm(scan, payload.use_ai, sources)
@@ -428,6 +430,8 @@ def review_github_repository(
         files = github_public_files(payload.owner, payload.repo, payload.branch)
         sources = files
         scan = scan_sources(files)
+        from app.services.intelligence.code_remediation import attach_code_previews
+        attach_code_previews(scan, sources)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (httpx.HTTPStatusError, httpx.RequestError):
@@ -435,7 +439,7 @@ def review_github_repository(
             status_code=502,
             detail="No se pudo leer el repositorio público. Comprueba nombre, rama y conectividad.",
         )
-    scan["analysis"] = explain_with_llm(scan, payload.use_ai)
+    scan["analysis"] = explain_with_llm(scan, payload.use_ai, sources)
     from app.services.intelligence.project_advisor import project_advice
     scan["project_advice"] = project_advice(
         scan, scan["files"], payload.context.model_dump() if payload.context else None
@@ -469,6 +473,8 @@ def review_zip_project(
     try:
         raw = decode_archive(payload.archive_base64)
         scan, sources = analyze_zip(raw)
+        from app.services.intelligence.code_remediation import attach_code_previews
+        attach_code_previews(scan, sources)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     scan["analysis"] = review_zip_with_ai(scan, sources, payload.use_ai)
@@ -477,6 +483,29 @@ def review_zip_project(
         scan, scan["files"], payload.context.model_dump() if payload.context else None
     )
     return scan
+
+
+class CodeFixPayload(BaseModel):
+    """Un único hallazgo de revisión previa, sin almacenamiento del código."""
+    file: str = Field(min_length=1, max_length=240)
+    line: int = Field(ge=1, le=100000)
+    rule: str = Field(min_length=10, max_length=20)
+    excerpt: str = Field(min_length=1, max_length=3500)
+    input_format: Literal["unspecified", "python_literals", "json", "other"] = "unspecified"
+    project_context: dict[str, list[str]] | None = None
+
+
+@router.post("/code-review/suggest-fix")
+def propose_code_fix(
+    payload: CodeFixPayload,
+    _reviewer = Depends(require_roles("admin", "engineer")),
+):
+    """Sugerencia opcional y local; no ejecuta, persiste ni modifica archivos."""
+    from app.services.intelligence.code_remediation import suggest_local_remediation
+    try:
+        return suggest_local_remediation(payload.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 # ============================================================

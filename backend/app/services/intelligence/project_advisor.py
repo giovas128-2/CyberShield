@@ -40,6 +40,14 @@ RULES = {
         "Se encontró código compatible con comparación heredada de contraseñas sin hash; verificar si la opción está activada.",
         "Migrar credenciales heredadas a password_hash y verificar únicamente con password_verify.",
         "Probar migración de cuentas de laboratorio y confirmar que la autenticación ya no acepte contraseñas almacenadas en texto claro."),
+    "CS-CODE-09": ("Revisar deserialización insegura", "high", "CWE-502",
+        "Se encontró una llamada de deserialización que exige verificar el origen de los datos.",
+        "No usar pickle ni carga YAML insegura para entradas no confiables; utilizar formatos seguros con validación.",
+        "Seguir la procedencia del dato y probar la validación sin ejecutar contenido ajeno."),
+    "CS-CODE-10": ("Actualizar algoritmos de hash cuando protejan seguridad", "medium", "CWE-327",
+        "Se encontró MD5 o SHA-1; podría ser aceptable para una suma de comprobación no sensible.",
+        "Usar criptografía vigente para protección de integridad y hashes adaptativos para contraseñas.",
+        "Revisar el propósito del hash y comprobar que no se use para contraseñas o firmas."),
 }
 LANGUAGES = {
     ".py": "Python", ".php": "PHP", ".ts": "TypeScript", ".tsx": "TypeScript/TSX",
@@ -92,6 +100,35 @@ def project_advice(scan: dict, files: list[str], context: dict | None = None) ->
             "rule": rule,
         } for f in matched[:3]]
         number = cwe.partition("-")[-1]
+        if rule == "CS-CODE-07" and all(
+            entry.get("risk_evidence") == "placeholder_example" for entry in matched
+        ):
+            priority = "low"
+            title = "Comprobar marcadores de configuración"
+            reason = (
+                "Los valores parecen marcadores de ejemplo, no credenciales reales. "
+                "Se debe confirmar en el entorno antes de informar exposición."
+            )
+            action = (
+                "Mantener valores verdaderos fuera del repositorio y del ZIP. "
+                "Si son únicamente marcadores, no requiere rotar secretos inexistentes."
+            )
+        if rule == "CS-CODE-03" and all(
+            item.get("risk_evidence") == "dynamic_fragment_origin_unknown"
+            for item in matched
+        ):
+            priority = "medium"
+            title = "Comprobar origen de filtros SQL dinámicos"
+            reason = (
+                "Se observan fragmentos de SQL construidos dinámicamente, pero "
+                "no se ha demostrado que provengan de entradas inseguras. "
+                "Las consultas preparadas y las listas permitidas pueden ser adecuadas."
+            )
+            action = (
+                "Rastrear $where y demás variables hasta su construcción. "
+                "Conservar consultas preparadas y listas de fragmentos constantes "
+                "si están correctamente implementadas; parametrizar valores externos."
+            )
         recommendations.append({
             "id": f"code:{rule}",
             "title": title, "priority": priority,

@@ -13,7 +13,7 @@ import urllib.request
 from sqlalchemy import text
 
 API_BASE = "http://127.0.0.1:11434"
-ALLOWED_MODELS = frozenset(("qwen3:0.6b", "qwen3:1.7b", "qwen3:4b"))
+ALLOWED_MODELS = frozenset(("qwen3:0.6b", "qwen3:1.7b", "qwen3:4b", "qwen2.5-coder:1.5b", "qwen2.5-coder:3b", "qwen2.5-coder:7b"))
 MITRE_ID = re.compile(r"^T\d{4}(?:\.\d{3})?$")
 
 
@@ -28,8 +28,18 @@ def _enabled() -> bool:
 def _model() -> str:
     model = os.getenv("CYBERSHIELD_LOCAL_AI_MODEL", "qwen3:0.6b").strip()
     if model not in ALLOWED_MODELS:
-        raise LocalAIUnavailable("Modelo no autorizado. Solo se admiten modelos locales Qwen3 aprobados.")
+        raise LocalAIUnavailable("Modelo no autorizado. Solo se admiten modelos locales aprobados.")
     return model
+
+
+def _code_model() -> str:
+    """Selección opcional independiente de modelo local para reparar código."""
+    selected = os.getenv("CYBERSHIELD_LOCAL_AI_CODE_MODEL", "").strip()
+    if not selected:
+        return _model()
+    if selected not in ALLOWED_MODELS:
+        raise LocalAIUnavailable("Modelo especializado de código no autorizado.")
+    return selected
 
 
 def _call_local(method: str, endpoint: str, body: dict | None = None,
@@ -57,10 +67,12 @@ def _call_local(method: str, endpoint: str, body: dict | None = None,
     return decoded
 
 
-def local_ai_status() -> dict:
+def local_ai_status(requested_model: str | None = None) -> dict:
     """Informe sin cambios de estado. Nunca descarga ni arranca modelos."""
     try:
-        model = _model()
+        model = requested_model or _model()
+        if model not in ALLOWED_MODELS:
+            raise LocalAIUnavailable("Modelo no autorizado")
     except LocalAIUnavailable:
         return {
             "enabled": _enabled(), "status": "invalid_model",

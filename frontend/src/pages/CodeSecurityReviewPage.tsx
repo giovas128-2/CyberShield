@@ -8,6 +8,10 @@ import {
 } from "lucide-react";
 import { api, ApiError } from "../api/client";
 import ProjectRecommendationReport from "../components/ProjectRecommendationReport";
+import ProjectStructurePanel from "../components/ProjectStructurePanel";
+import CodeFixPanel from "../components/CodeFixPanel";
+import type { CodePreview, ProjectReviewContext } from "../components/CodeFixPanel";
+import type { ProjectStructureMap } from "../components/ProjectStructurePanel";
 import type { ProjectContext, ProjectAdvice } from "../components/ProjectRecommendationReport";
 import "../styles/code-security-review.css";
 
@@ -24,6 +28,10 @@ type Scan = {
   ai_files_sampled?: number;
   findings_limited?: boolean;
   project_advice?: ProjectAdvice;
+  project_map?: ProjectStructureMap;
+  code_previews?: CodePreview[];
+  code_previews_limited?: boolean;
+  project_context?: ProjectReviewContext;
 };
 type SourceFile = {path: string; content: string};
 
@@ -35,6 +43,9 @@ const rules = [
   { id: "CWE-295", name: "Verificación TLS" },
   { id: "CWE-489", name: "Modo de depuración" },
   { id: "CWE-798", name: "Posibles secretos embebidos" },
+  { id: "CWE-256", name: "Contraseñas heredadas" },
+  { id: "CWE-502", name: "Deserialización insegura" },
+  { id: "CWE-327", name: "Algoritmos hash antiguos" },
 ];
 
 function errorMessage(error: unknown): string {
@@ -63,6 +74,8 @@ export default function CodeSecurityReviewPage() {
   const [branch, setBranch] = useState("");
   const [ai, setAi] = useState(false);
   const [result, setResult] = useState<Scan | null>(null);
+  const [selectedFile, setSelectedFile] = useState<string | null>(null);
+  const [openCodeFix, setOpenCodeFix] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [reading, setReading] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -163,7 +176,7 @@ export default function CodeSecurityReviewPage() {
   }
   async function run() {
     if (busy || reading) return;
-    setBusy(true); setError(""); setResult(null);
+    setBusy(true); setError(""); setResult(null); setSelectedFile(null); setOpenCodeFix(null);
     try {
       if (mode === "files" && !files.length) throw new Error("Primero selecciona al menos un archivo de código.");
       if (mode === "zip" && !zipFile) throw new Error("Selecciona un archivo .zip del proyecto.");
@@ -189,6 +202,7 @@ export default function CodeSecurityReviewPage() {
 
   const critical = result?.findings.filter(f => f.severity.toLowerCase() === "critical").length || 0;
   const high = result?.findings.filter(f => f.severity.toLowerCase() === "high").length || 0;
+  const shownFindings = (result?.findings ?? []).filter(f => !selectedFile || f.file === selectedFile);
   const hasSource = mode === "files" ? files.length > 0 : mode === "zip" ? Boolean(zipFile) : Boolean(parseGithub().owner && parseGithub().repo);
 
   return (
@@ -432,17 +446,21 @@ export default function CodeSecurityReviewPage() {
               {typeof result.ai_files_sampled === "number" && <p className="cs-audit-muted">IA: {result.ai_files_sampled} archivos examinados parcialmente mediante fragmentos. Los resultados son hipótesis y requieren validación.</p>}
             </section>
 
+            {result.project_map && <ProjectStructurePanel data={result.project_map} selectedFile={selectedFile} onSelectFile={setSelectedFile} />}
+
             {result.project_advice && <ProjectRecommendationReport report={result.project_advice}/>} 
 
             <section className="cs-audit-card">
               <header className="cs-audit-card-heading"><span className="cs-audit-icon"><Layers3 size={22}/></span>
-                <div><h2>Hallazgos y recomendaciones</h2><p>Coincidencias de patrones que requieren revisión del contexto.</p></div>
-                <span className="cs-audit-count">{result.findings.length} hallazgos</span>
+                <div><h2>Hallazgos y recomendaciones</h2><p>{selectedFile ? `Filtrando: ${selectedFile}` : "Coincidencias de patrones que requieren revisión del contexto."}</p></div>
+                <span className="cs-audit-count">{shownFindings.length} hallazgos</span>
               </header>
-              {result.findings.length === 0 ? <div className="cs-audit-clear">
-                <CheckCircle2 size={30}/><div><strong>No se detectaron coincidencias con las reglas actuales</strong><p>Esto no garantiza que el código esté libre de vulnerabilidades. Revisa también dependencias, configuración y lógica de negocio.</p></div>
+              {selectedFile && <button type="button" className="cs-project-map-clear" onClick={() => setSelectedFile(null)}>Mostrar todos los archivos</button>}
+              {result.code_previews_limited && <p className="cs-audit-hint">Solo se prepararon vistas de código para los primeros 60 hallazgos; el escaneo puede contener más coincidencias.</p>}
+              {shownFindings.length === 0 ? <div className="cs-audit-clear">
+                <CheckCircle2 size={30}/><div><strong>{selectedFile ? "No hay coincidencias mostradas para este archivo" : "No se detectaron coincidencias con las reglas actuales"}</strong><p>Esto no garantiza que el código esté libre de vulnerabilidades. Revisa también dependencias, configuración y lógica de negocio.</p></div>
               </div> : <div className="cs-audit-findings">
-                {result.findings.map((item, index) => <article className="cs-audit-finding" key={item.id}>
+                {shownFindings.map((item, index) => <article className="cs-audit-finding" key={item.id}>
                   <div className="cs-audit-finding-head">
                     <div className="cs-audit-finding-number">{String(index + 1).padStart(2,"0")}</div>
                     <div><h3>{item.title}</h3><p><FileCode2 size={15}/>{item.file}:{item.line} <span>·</span> {item.rule}</p></div>
@@ -454,8 +472,15 @@ export default function CodeSecurityReviewPage() {
                   <div className="cs-audit-finding-details">
                     <div className="cs-audit-recommendation"><CheckCircle2 size={19}/><div><strong>Recomendación</strong><p>{item.recommendation}</p></div></div>
                     {item.evidence && <div className="cs-audit-finding-note"><Info size={15}/><span>{item.evidence}</span></div>}
-                    {item.verification && <div className="cs-audit-finding-note"><CircleHelp size={15}/><span>{item.verification}</span></div>}
+                    {item.verification && <div className="cs-audit-finding-note"><CircleHelp size={15}/><span>{item.verification === "unverified" ? "Pendiente de verificación humana" : item.verification}</span></div>}
+                    <button type="button" className="cs-codefix-toggle" aria-expanded={openCodeFix === item.id}
+                      onClick={() => setOpenCodeFix(openCodeFix === item.id ? null : item.id)}>
+                      <FileCode2 size={15}/> {openCodeFix === item.id ? "Cerrar código y recomendaciones" : "Ver código y proponer corrección"}
+                    </button>
                   </div>
+                  {openCodeFix === item.id && <CodeFixPanel key={item.id} finding={item}
+                    projectContext={result.project_context}
+                    preview={result.code_previews?.find(preview => preview.finding_id === item.id)} />}
                 </article>)}
               </div>}
             </section>
@@ -476,7 +501,7 @@ export default function CodeSecurityReviewPage() {
             <span className="cs-audit-help-icon"><LockKeyhole size={19}/></span>
             <h3>Revisión responsable</h3>
             <p>No subas contraseñas, claves privadas, tokens ni información confidencial. En GitHub, utiliza únicamente repositorios públicos que tengas autorización para revisar.</p>
-            <div><CheckCircle2 size={16}/> Hasta 20 archivos</div>
+            <div><CheckCircle2 size={16}/> Archivos: hasta 20 seleccionados, o 160 en ZIP</div>
             <div><CheckCircle2 size={16}/> Sin ejecución de código</div>
             <div><CheckCircle2 size={16}/> Recomendaciones por CWE</div>
           </section>
