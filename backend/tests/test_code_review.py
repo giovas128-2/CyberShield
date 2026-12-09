@@ -102,6 +102,24 @@ class CodeReviewTests(unittest.TestCase):
         self.assertEqual(rec["priority"], "medium")
         self.assertIn("Comprobar origen", rec["title"])
 
+    def test_config_placeholder_is_not_a_confirmed_secret(self):
+        source = "'password' => 'CAMBIA_PASSWORD_DE_EJEMPLO_123'"
+        scan = scan_sources([{"path": "includes/config_local.php", "content": source}])
+        finding = next(f for f in scan["findings"] if f["rule"] == "CS-CODE-07")
+        self.assertEqual(finding["severity"], "low")
+        self.assertEqual(finding["risk_evidence"], "placeholder_example")
+        self.assertIn("no confirma", finding["evidence"])
+        from app.services.intelligence.project_advisor import project_advice
+        result = project_advice(scan, scan["files"])
+        rec = next(x for x in result["recommendations"] if x["id"] == "code:CS-CODE-07")
+        self.assertEqual(rec["priority"], "low")
+
+    def test_non_placeholder_php_secret_still_high(self):
+        source = "'password' => 'DUMMY_SECRET_NON_PLACEHOLDER_12345'"
+        scan = scan_sources([{"path": "includes/config_local.php", "content": source}])
+        finding = next(f for f in scan["findings"] if f["rule"] == "CS-CODE-07")
+        self.assertEqual(finding["severity"], "high")
+
     def test_find_tls_disabled(self):
         data = scan_sources([{"path": "api.py", "content": "requests.get(url, verify=False)"}])
         self.assertTrue(any(x["cwe"] == "CWE-295" for x in data["findings"]))

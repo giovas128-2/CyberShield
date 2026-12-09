@@ -100,6 +100,19 @@ def project_advice(scan: dict, files: list[str], context: dict | None = None) ->
             "rule": rule,
         } for f in matched[:3]]
         number = cwe.partition("-")[-1]
+        if rule == "CS-CODE-07" and all(
+            entry.get("risk_evidence") == "placeholder_example" for entry in matched
+        ):
+            priority = "low"
+            title = "Comprobar marcadores de configuración"
+            reason = (
+                "Los valores parecen marcadores de ejemplo, no credenciales reales. "
+                "Se debe confirmar en el entorno antes de informar exposición."
+            )
+            action = (
+                "Mantener valores verdaderos fuera del repositorio y del ZIP. "
+                "Si son únicamente marcadores, no requiere rotar secretos inexistentes."
+            )
         if rule == "CS-CODE-03" and all(
             item.get("risk_evidence") == "dynamic_fragment_origin_unknown"
             for item in matched

@@ -103,6 +103,18 @@ def _possible_dynamic_sql(line: str) -> bool:
     return False
 
 
+def _is_obvious_config_placeholder(line: str) -> bool:
+    """Marca solo identificadores de ejemplo dentro del VALOR (sin filtrarlo)."""
+    match = re.search(
+        r"""['"](?:password|stripe_secret|stripe_webhook_secret|client_secret|api_key)['"]\s*=>\s*['"]([^'"]{1,120})['"]""",
+        line, re.IGNORECASE
+    )
+    return bool(match and re.match(
+        r"(?i)^(?:CAMBIA|REEMPLAZA|TU_|YOUR_|PLACEHOLDER|EXAMPLE|CHANGE[_-]?ME)",
+        match.group(1)
+    ))
+
+
 def _sql_evidence_class(line: str) -> str:
     """Distingue interpolación de entrada directa de SQL dinámico no trazado.
 
@@ -160,17 +172,23 @@ def scan_sources(files: list[dict[str, str]]) -> dict[str, Any]:
                     if rule_id == "CS-CODE-03" and not _possible_dynamic_sql(line):
                         continue
                     sql_kind = _sql_evidence_class(line) if rule_id == "CS-CODE-03" else None
+                    placeholder = rule_id == "CS-CODE-07" and _is_obvious_config_placeholder(line)
                     findings.append({
                         "id": f"{path}:{number}:{rule_id}",
                         "file": path, "line": number,
                         "rule": rule_id,
-                        "severity": ("high" if sql_kind == "direct_request_needs_verification"
+                        "severity": ("low" if placeholder else
+                                     "high" if sql_kind == "direct_request_needs_verification"
                                      else "medium" if sql_kind else severity),
-                        "title": ("Consulta SQL dinámica: comprobar origen de fragmentos"
+                        "title": ("Marcador de configuración de ejemplo: verificar"
+                                  if placeholder else
+                                  "Consulta SQL dinámica: comprobar origen de fragmentos"
                                   if sql_kind == "dynamic_fragment_origin_unknown" else title),
                         "cwe": cwe,
                         "recommendation": recommendation,
                         "evidence": (
+                            "El valor parece un marcador explícito de ejemplo; no confirma una credencial real."
+                            if placeholder else
                             "SQL dinámico detectado, pero el fragmento no prueba entrada no confiable. "
                             "Verifica el origen de variables, listas permitidas y parámetros preparados."
                             if sql_kind == "dynamic_fragment_origin_unknown" else
@@ -179,7 +197,7 @@ def scan_sources(files: list[dict[str, str]]) -> dict[str, Any]:
                             if sql_kind else
                             "Coincidencia de patrón; revisar el contexto y los datos de entrada"
                         ),
-                        "risk_evidence": sql_kind,
+                        "risk_evidence": "placeholder_example" if placeholder else sql_kind,
                         "verification": "unverified",
                     })
                     if len(findings) >= 100:
