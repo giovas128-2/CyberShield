@@ -27,6 +27,26 @@ JS_ARROW = re.compile(
 )
 
 
+OTHER_SYMBOLS = {
+    ".php": (
+        (re.compile(r"\b(?:class|interface|trait)\s+([A-Za-z_]\w*)\b"), "class"),
+        (re.compile(r"\bfunction\s+&?\s*([A-Za-z_]\w*)\s*\("), "function"),
+    ),
+    ".java": (
+        (re.compile(r"\b(?:class|interface|enum|record)\s+([A-Za-z_]\w*)\b"), "class"),
+        (re.compile(r"\b(?:public|private|protected)\s+(?:static\s+|final\s+|synchronized\s+)*"
+                    r"(?:[\w<>,\[\]?]+\s+)+([A-Za-z_]\w*)\s*\("), "function"),
+    ),
+    ".rb": (
+        (re.compile(r"^\s*(?:class|module)\s+([A-Za-z_]\w*)"), "class"),
+        (re.compile(r"^\s*def\s+(?:self\.)?([A-Za-z_]\w*[!?=]?)"), "function"),
+    ),
+    ".go": (
+        (re.compile(r"^\s*type\s+([A-Za-z_]\w*)\s+(?:struct|interface)\b"), "class"),
+        (re.compile(r"^\s*func\s+(?:\([^)]{0,100}\)\s*)?([A-Za-z_]\w*)\s*\("), "function"),
+    ),
+}
+
 def _symbols(path: str, content: str) -> tuple[list[dict], bool, str]:
     suffix = PurePosixPath(path).suffix.lower()
     found = []
@@ -57,6 +77,15 @@ def _symbols(path: str, content: str) -> tuple[list[dict], bool, str]:
                     "kind": "class" if declaration and re.search(r"\bclass\b", line[:declaration.end()]) else "function",
                     "line": line_number,
                 })
+    elif suffix in OTHER_SYMBOLS:
+        parser = "language_heuristic"
+        for line_number, line in enumerate(content.splitlines(), 1):
+            if len(line) > 500 or line.lstrip().startswith(("//", "#", "*")):
+                continue
+            for expression, kind in OTHER_SYMBOLS[suffix]:
+                match = expression.search(line)
+                if match:
+                    found.append({"name": match.group(1)[:80], "kind": kind, "line": line_number})
     found.sort(key=lambda item: item["line"])
     return found[:SYMBOL_LIMIT_PER_FILE], len(found) > SYMBOL_LIMIT_PER_FILE, parser
 
@@ -103,7 +132,7 @@ def build_project_map(sources: list[dict], findings: list[dict]) -> dict:
         "files": indexed,
         "note": (
             "Mapa de los archivos admitidos, no del proyecto completo. "
-            "Python: AST sin ejecución. JavaScript/TypeScript: símbolos heurísticos. "
+            "Python: AST sin ejecución. JS/TS/PHP/Java/Ruby/Go: símbolos heurísticos. "
             "No se analizan dependencias, flujo de datos ni ejecución real. "
             "Los conteos de hallazgos pueden estar limitados por el tamaño del informe."
         ),

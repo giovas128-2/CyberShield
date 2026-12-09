@@ -34,6 +34,28 @@ class ProjectStructureTests(unittest.TestCase):
         self.assertEqual(item["symbol_extraction"], "javascript_heuristic")
         self.assertEqual([x["name"] for x in item["symbols"]], ["App", "Panel", "loadData"])
 
+    def test_php_java_ruby_go_symbols_are_heuristic(self):
+        examples = [
+            ("includes/analitica.php",
+             "<?php\nfunction filtrosGraficas(array $in): array {\n return $in;\n}\n"
+             "function datosGraficas(PDO $db, array $f): array {\n return [];\n}\n",
+             ["filtrosGraficas", "datosGraficas"]),
+            ("src/Controller.java",
+             "public class Controller {\npublic void cargarUsuario() {}\n}\n",
+             ["Controller", "cargarUsuario"]),
+            ("lib/orders.rb", "class Orders\n def cerrar_pedido(id)\n end\nend\n",
+             ["Orders", "cerrar_pedido"]),
+            ("src/server.go", "type Server struct{}\nfunc (s *Server) ServeHTTP() {}\n",
+             ["Server", "ServeHTTP"]),
+        ]
+        for path, content, expected in examples:
+            with self.subTest(path=path):
+                scan = scan_sources([{"path": path, "content": content}])
+                mapped = scan["project_map"]["files"][0]
+                self.assertEqual(mapped["symbol_extraction"], "language_heuristic")
+                self.assertEqual([x["name"] for x in mapped["symbols"]], expected)
+                self.assertNotIn("return []", json.dumps(scan["project_map"]))
+
     def test_syntax_error_yields_no_symbols_not_crash(self):
         data = scan_sources([{"path": "broken.py", "content": "def ():\n    pass\n"}])
         self.assertEqual(data["project_map"]["files"][0]["symbol_extraction"],
