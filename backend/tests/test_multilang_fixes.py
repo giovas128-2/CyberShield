@@ -23,7 +23,7 @@ class MultilangFixesTests(unittest.TestCase):
 
     def test_react_does_not_put_secrets_in_frontend(self):
         sample = secure_reference_for("App.tsx", "CS-CODE-06")
-        self.assertIn("NO React", sample["code"])
+        self.assertIn("NO código frontend", sample["code"])
         self.assertIn("backend", sample["condition"])
 
     def test_example_only_for_supported_contexts(self):
