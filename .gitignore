@@ -111,3 +111,8 @@ jacobo_D4/
 *.backup_*
 respaldo_*/
 frontend/dist-before-*/
+
+# El archivo original del logo de CyberShield Desktop debe versionarse;
+# el build/ global conserva su exclusión para artefactos temporales.
+!desktop/build/
+!desktop/build/icon.ico
