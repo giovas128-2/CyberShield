@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Menu } from "lucide-react";
 import { AlertModal } from "../components/AlertModal";
 import { OriginChip } from "../components/OriginChip";
+import { ThemeSwitch } from "../components/ThemeSwitch";
 import { Sidebar, NAV } from "../components/Sidebar";
 import { Toast } from "../components/Toast";
 import { useCyberShieldData } from "../hooks/useCyberShieldData";
@@ -41,6 +42,7 @@ export function AppLayout({ user, onLogout }: { user: User; onLogout: () => void
           <span className="crumb">CyberShield <span>›</span> <b>{current?.[1] ?? "Detalle"}</b></span>
           <span className="sp" />
           <OriginChip demo={ctx.demo} stale={ctx.stale} at={ctx.updatedAt} />
+          <ThemeSwitch />
           <div className="av">{user?.name?.slice(0, 2).toUpperCase()}</div>
           <div className="who" style={{ lineHeight: 1.2 }}>{user?.name}<div className="mu" style={{ fontSize: 11 }}>{currentUserDisplay().role}</div></div>
           <button className="lnk" style={{ color: "var(--mu)" }} onClick={onLogout}>Salir</button>
