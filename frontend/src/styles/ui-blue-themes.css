@@ -1,0 +1,448 @@
+/*
+ * CyberShield UI/UX 2026 — Blue Light / Blue Dark
+ * CAPA EXCLUSIVAMENTE VISUAL. No modifica rutas, permisos, datos ni acciones.
+ * Se aplica después de los estilos heredados; prioriza contraste, densidad,
+ * controles claros y diferenciación de estado / simulación / severidad.
+ */
+:root[data-cs-theme="light"] .cs {
+  --bg:#edf5ff;--sf:#ffffff;--sf2:#f4f8ff;--bd:#d6e5f5;
+  --ac:#176fc0;--tx:#163b63;--mu:#506c89;
+  --ok:#087655;--wn:#916015;--er:#b63850;
+  --cs-ui-bg:#edf5ff;--cs-ui-surface:#fff;--cs-ui-muted:#f4f8ff;
+  --cs-ui-border:#d6e5f5;--cs-ui-heading:#123760;--cs-ui-secondary:#506c89;
+  --cs-ui-blue:#176fc0;--cs-ui-soft:#e3f2ff;--cs-ui-soft-text:#155a98;
+  --cs-ui-shadow:0 8px 25px #0b46700d;
+}
+:root[data-cs-theme="dark"] .cs {
+  --bg:#071626;--sf:#102945;--sf2:#0b2038;--bd:#294867;
+  --ac:#85caff;--tx:#e6f1ff;--mu:#abc2db;
+  --ok:#76e0b7;--wn:#ffd287;--er:#ff99aa;
+  --cs-ui-bg:#071626;--cs-ui-surface:#102945;--cs-ui-muted:#142f4e;
+  --cs-ui-border:#294867;--cs-ui-heading:#f1f7ff;--cs-ui-secondary:#abc2db;
+  --cs-ui-blue:#85caff;--cs-ui-soft:#153b5b;--cs-ui-soft-text:#a8ddff;
+  --cs-ui-shadow:0 12px 28px #00000035;
+}
+:root[data-cs-theme] .cs {
+  color:var(--tx);
+  background:var(--bg);
+}
+:root[data-cs-theme] .cs .shell,
+:root[data-cs-theme] .cs .shell-body {min-width:0}
+:root[data-cs-theme] .cs .shell .main {
+  width:100%;max-width:1770px;margin-inline:auto;
+  padding:clamp(16px,2.1vw,29px);gap:16px;min-width:0;
+}
+:root[data-cs-theme] .cs .shell .side {
+  width:auto;gap:0;scrollbar-width:thin;
+  scrollbar-color:#8babcd44 transparent;
+}
+:root[data-cs-theme] .cs .shell .nav {
+  min-height:41px;border-radius:10px;
+  font-size:13px;line-height:1.35;font-weight:650;
+  transition:background-color .15s ease,color .15s ease;
+}
+:root[data-cs-theme] .cs .shell .nav svg {flex:none}
+:root[data-cs-theme] .cs .shell .sec {
+  font-size:10px;letter-spacing:1.2px;
+  font-weight:800;margin-top:3px;
+}
+:root[data-cs-theme] .cs .shell .top {
+  min-height:62px;height:auto;padding-block:10px;
+  z-index:30;gap:12px;
+}
+:root[data-cs-theme] .cs .shell .crumb {min-width:0}
+:root[data-cs-theme] .cs .shell .who {
+  font-size:12px;font-weight:700;max-width:185px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+:root[data-cs-theme] .cs .shell .menu-btn,
+:root[data-cs-theme] .cs .shell .lnk,
+:root[data-cs-theme] .cs .shell .cs-theme-toggle {min-height:36px}
+:root[data-cs-theme] .cs .shell .origin {
+  font-size:10px;line-height:1.4;max-width:min(37vw,400px);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+:root[data-cs-theme] .cs .shell .card,
+:root[data-cs-theme] .cs .shell .tw,
+:root[data-cs-theme] .cs .shell .soc-panel,
+:root[data-cs-theme] .cs .shell .soc-kpi,
+:root[data-cs-theme] .cs .shell .ev-pane,
+:root[data-cs-theme] .cs .shell .ev-box {
+  border-radius:14px;
+}
+:root[data-cs-theme] .cs .shell .card,
+:root[data-cs-theme] .cs .shell .soc-panel,
+:root[data-cs-theme] .cs .shell .soc-kpi {
+  box-shadow:var(--cs-ui-shadow);
+}
+:root[data-cs-theme] .cs .shell .h h1 {font-size:clamp(23px,2vw,29px);line-height:1.22}
+:root[data-cs-theme] .cs .shell .h {align-items:center}
+:root[data-cs-theme] .cs .shell .kpi b {font-variant-numeric:tabular-nums}
+:root[data-cs-theme] .cs .shell .tw {max-width:100%;overflow-x:auto}
+:root[data-cs-theme] .cs .shell th {font-size:11px;letter-spacing:.035em}
+:root[data-cs-theme] .cs .shell td {font-size:12px;line-height:1.5}
+:root[data-cs-theme] .cs .shell .btn,
+:root[data-cs-theme] .cs .shell .ab {font-weight:700}
+:root[data-cs-theme] .cs .shell button:not(:disabled) {touch-action:manipulation}
+:root[data-cs-theme] .cs :is(a,button,input,select,textarea,summary):focus-visible {
+  outline:3px solid #66b8ff;outline-offset:3px;
+}
+:root[data-cs-theme] .cs :is(input,select,textarea) {accent-color:#176fc0}
+:root[data-cs-theme] .cs .cs-theme-toggle {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  flex:none;padding:7px 11px;border-radius:10px;
+  font:700 12px/1.2 Inter,system-ui,sans-serif;
+  cursor:pointer;white-space:nowrap;
+}
+:root[data-cs-theme] .cs .cs-theme-toggle:hover {filter:brightness(1.04)}
+:root[data-cs-theme] .cs .cs-theme-toggle svg {flex:none}
+/* Purple in old mockups meant "simulation / informational", not severity. */
+:root[data-cs-theme="light"] .cs :is(.t-vio,.mb,.mc .eb) {
+  color:#155a98;background:#e3f2ff;border-color:#bfddfa;
+}
+:root[data-cs-theme="dark"] .cs :is(.t-vio,.mb,.mc .eb) {
+  color:#a8ddff;background:#153b5b;border-color:#3974a2;
+}
+:root[data-cs-theme="light"] .cs .dot-vio {background:#176fc0}
+:root[data-cs-theme="dark"] .cs .dot-vio {background:#85caff}
+:root[data-cs-theme="light"] .cs .protection-card:has(.t-vio):before {background:#176fc0}
+:root[data-cs-theme="dark"] .cs .protection-card:has(.t-vio):before {background:#85caff}
+:root[data-cs-theme="light"] .cs :is(.labb,.mc,.mlogo) {
+  background:#e3f2ff;color:#155a98;border-color:#bfddfa;
+}
+:root[data-cs-theme="dark"] .cs :is(.labb,.mc,.mlogo) {
+  background:#153b5b;color:#a8ddff;border-color:#3974a2;
+}
+:root[data-cs-theme] .cs .labb,
+:root[data-cs-theme] .cs .mc-primary {
+  box-shadow:inset 3px 0 0 var(--cs-ui-blue);
+}
+:root[data-cs-theme="light"] .cs .mc-primary {border-color:#8fbee9}
+:root[data-cs-theme="dark"] .cs .mc-primary {border-color:#3974a2}
+:root[data-cs-theme="light"] .cs .mb:hover {background:#d1e8ff;border-color:#93c3f3}
+:root[data-cs-theme="dark"] .cs .mb:hover {background:#204b70;border-color:#5d9bca}
+
+/* Light: match the shared white/blue reference without making warnings blue. */
+:root[data-cs-theme="light"] .cs > .shell {
+  background:linear-gradient(180deg,#e9f3ff 0%,#f5f9ff 55%,#edf5ff 100%);
+}
+:root[data-cs-theme="light"] .cs > .shell .side {
+  background:#fff;border-right:1px solid #d4e5f6;
+  box-shadow:3px 0 15px #1b4f800b;
+}
+:root[data-cs-theme="light"] .cs > .shell .side .brand,
+:root[data-cs-theme="light"] .cs > .shell .side .brand b {color:#123760}
+:root[data-cs-theme="light"] .cs > .shell .side .sec {color:#6482a0}
+:root[data-cs-theme="light"] .cs > .shell .side .nav {color:#3b6186}
+:root[data-cs-theme="light"] .cs > .shell .side .nav:hover {background:#eef6ff;color:#075fac}
+:root[data-cs-theme="light"] .cs > .shell .side .nav.on {
+  background:#e5f2ff;color:#075fae;
+  border:1px solid #bdddf9;
+  box-shadow:inset 3px 0 0 #176fc0;
+}
+:root[data-cs-theme="light"] .cs > .shell .side .nav.on svg {color:#176fc0}
+:root[data-cs-theme="light"] .cs > .shell .side .agent {
+  background:#eff7ff;color:#47729a;border:1px solid #d6e7fa;
+}
+:root[data-cs-theme="light"] .cs > .shell .top {
+  background:#ffffffee;border-bottom:1px solid #d9e7f7;
+  box-shadow:0 3px 14px #123c7010;
+  backdrop-filter:blur(8px);
+}
+:root[data-cs-theme="light"] .cs > .shell .cs-theme-toggle {
+  background:#eef6ff;border:1px solid #c6e0f8;color:#155a98;
+}
+:root[data-cs-theme="light"] .cs > .shell .card,
+:root[data-cs-theme="light"] .cs > .shell .tw,
+:root[data-cs-theme="light"] .cs > .shell .soc-panel,
+:root[data-cs-theme="light"] .cs > .shell .soc-kpi {
+  background:#fff;border-color:#d6e5f5;
+}
+:root[data-cs-theme="light"] .cs > .shell .cs-ops .cs-ops-stat,
+:root[data-cs-theme="light"] .cs > .shell .cs-ops .cs-ops-card {
+  border-radius:14px;box-shadow:0 7px 24px #123f730b;
+}
+:root[data-cs-theme="light"] .cs > .shell .cs-audit .cs-audit-card {
+  padding:clamp(16px,2vw,23px);
+}
+:root[data-cs-theme="light"] .cs > .shell .cfg-card,
+:root[data-cs-theme="light"] .cs > .shell .cfg-savebar {border-color:#d6e5f5}
+
+/* Dark: navy SOC styling, not pitch black. Semantic statuses keep their colors. */
+:root[data-cs-theme="dark"] .cs > .shell {
+  background:linear-gradient(180deg,#071626,#091b30 60%,#071626);
+}
+:root[data-cs-theme="dark"] .cs > .shell .side {
+  background:linear-gradient(180deg,#081a30,#0a2340);
+  border-right:1px solid #28476a;
+}
+:root[data-cs-theme="dark"] .cs > .shell .side .brand {color:#f1f7ff}
+:root[data-cs-theme="dark"] .cs > .shell .side .brand i {
+  background:linear-gradient(130deg,#134873,#227cba);border:1px solid #4288b8;color:#f1f9ff;
+}
+:root[data-cs-theme="dark"] .cs > .shell .side .sec {color:#9ab7d3}
+:root[data-cs-theme="dark"] .cs > .shell .side .nav {color:#c2d6ec}
+:root[data-cs-theme="dark"] .cs > .shell .side .nav:hover {background:#153a5e;color:#fff}
+:root[data-cs-theme="dark"] .cs > .shell .side .nav.on {
+  background:linear-gradient(100deg,#17558b,#123e69);
+  color:#fff;border:1px solid #3476a9;
+  box-shadow:inset 3px 0 0 #85caff;
+}
+:root[data-cs-theme="dark"] .cs > .shell .side .nav.on svg {color:#a8ddff}
+:root[data-cs-theme="dark"] .cs > .shell .side .agent {
+  background:#122f4c;color:#b5cde5;border:1px solid #35577a;padding:13px;border-radius:12px;
+}
+:root[data-cs-theme="dark"] .cs > .shell .top {
+  background:#0b2038ed;border-bottom:1px solid #28486b;
+  box-shadow:0 3px 20px #00000030;backdrop-filter:blur(8px);
+}
+:root[data-cs-theme="dark"] .cs > .shell .top .crumb,
+:root[data-cs-theme="dark"] .cs > .shell .top .mu {color:#a9c5df}
+:root[data-cs-theme="dark"] .cs > .shell .top .crumb b {color:#ecf6ff}
+:root[data-cs-theme="dark"] .cs > .shell .av {background:#1d4770;border:1px solid #356a98;color:#e6f5ff}
+:root[data-cs-theme="dark"] .cs > .shell .cs-theme-toggle {
+  background:#143555;border:1px solid #33668f;color:#d7efff;
+}
+:root[data-cs-theme="dark"] .cs > .shell .cs-theme-toggle:hover {background:#194467}
+:root[data-cs-theme="dark"] .cs > .shell :is(h1,h2,h3) {color:#f1f7ff}
+:root[data-cs-theme="dark"] .cs > .shell .card,
+:root[data-cs-theme="dark"] .cs > .shell .tw,
+:root[data-cs-theme="dark"] .cs > .shell .soc-panel,
+:root[data-cs-theme="dark"] .cs > .shell .soc-kpi,
+:root[data-cs-theme="dark"] .cs > .shell .ev-pane,
+:root[data-cs-theme="dark"] .cs > .shell .ev-box {
+  background:#102945;border-color:#294867;
+  box-shadow:var(--cs-ui-shadow);color:#e6f1ff;
+}
+:root[data-cs-theme="dark"] .cs > .shell .tw th,
+:root[data-cs-theme="dark"] .cs > .shell th {background:#153453;color:#c3d8ed}
+:root[data-cs-theme="dark"] .cs > .shell td {color:#e1eeff;border-top-color:#294867}
+:root[data-cs-theme="dark"] .cs > .shell tbody tr:hover {background:#173958}
+:root[data-cs-theme="dark"] .cs > .shell :is(.inp,.sel,.cfg-field select,.cfg-readonly) {
+  background:#102b49;border-color:#396184;color:#ebf6ff;
+}
+:root[data-cs-theme="dark"] .cs > .shell :is(input,select,textarea) {
+  accent-color:#6bc0ff;color-scheme:dark;
+}
+:root[data-cs-theme="dark"] .cs > .shell .btn:not(.gh):not(.rd):not(.resolve) {
+  background:linear-gradient(110deg,#2178bd,#16629d);color:#fff;
+}
+:root[data-cs-theme="dark"] .cs > .shell .btn.gh,
+:root[data-cs-theme="dark"] .cs > .shell .ab {
+  background:#153859;border:1px solid #3d759f;color:#e0f2ff;
+}
+:root[data-cs-theme="dark"] .cs > .shell .reco,
+:root[data-cs-theme="dark"] .cs > .shell .investigation-guide {
+  background:#173653;color:#d8e9fa;border-color:#355878;
+}
+:root[data-cs-theme="dark"] .cs > .shell .sv.pd {
+  background:#153b5b;color:#a8ddff;
+}
+:root[data-cs-theme="dark"] .cs > .shell .demo {
+  background:#183b58;border:1px solid #42769d;color:#d8eeff;
+}
+:root[data-cs-theme="dark"] .cs > .shell .note {background:#15304c;color:#bed5ec}
+:root[data-cs-theme="dark"] .cs > .shell .cfg-info {background:#133b57;border-color:#306c8a;color:#d7efff}
+:root[data-cs-theme="dark"] .cs > .shell .origin.ok {background:#103b36;color:#8ff1d2;border-color:#296c59}
+:root[data-cs-theme="dark"] .cs > .shell .origin.wn {background:#483516;color:#ffdb9a;border-color:#766035}
+:root[data-cs-theme="dark"] .cs > .shell .origin.er {background:#492336;color:#ffc1cd;border-color:#8c4964}
+/* Dark mode on pages whose legacy CSS hardcoded light colors. */
+:root[data-cs-theme="dark"] .cs .cs-ops {color:#e6f1ff}
+:root[data-cs-theme="dark"] .cs .cs-ops :is(.cs-ops-stat,.cs-ops-card) {
+  background:#102945;border:1px solid #294867;box-shadow:var(--cs-ui-shadow);
+}
+:root[data-cs-theme="dark"] .cs .cs-ops :is(.cs-ops-stat strong,.cs-ops-section-head h2,.cs-ops-coverage h2) {
+  color:#eff7ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops :is(.cs-ops-stat>span,.cs-ops-stat small,.cs-ops-section-head p) {color:#b9cfe5}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-hero {
+  background:linear-gradient(110deg,#0c3158,#15598e 65%,#1765a4);
+  border:1px solid #3779ad;box-shadow:0 12px 29px #00000035;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-hero h1 {color:#fff}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-hero p {color:#d2e9ff}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-hero :is(.cs-ops-eyebrow,.cs-ops-kicker) {color:#b9e7ff}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-hero-icon {
+  background:#ffffff17;border-color:#ffffff38;color:#e0f5ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-count,
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-hero-chip {
+  background:#173e62;border-color:#386b97;color:#c8e9ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-tabs {
+  border-bottom-color:#2b4b69;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-tabs button:not(.is-active) {
+  background:#173857;border-color:#355c81;color:#c5def3;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-record,
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-facts>div {
+  background:#153553;border-color:#315675;color:#d8eafb;
+}
+/* Catalog: preserve its iconic gradient banner and separate semantic tags. */
+:root[data-cs-theme="dark"] .cs .cs-catalog :is(.cs-catalog-metric,.cs-threat-item,.cs-official-source,.cs-official-control) {
+  background:#153856;border-color:#356587;box-shadow:none;
+}
+:root[data-cs-theme="dark"] .cs .cs-catalog :is(.cs-catalog-metric strong,.cs-threat-item h3,.cs-official-source h3,.cs-official-control h4) {
+  color:#edf7ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-catalog :is(.cs-catalog-metric-label,.cs-catalog-metric small,.cs-threat-description,.cs-threat-metadata,.cs-official-source-version) {
+  color:#bed6ee;
+}
+:root[data-cs-theme="dark"] .cs .cs-catalog .cs-threat-tools,
+:root[data-cs-theme="dark"] .cs .cs-catalog .cs-official,
+:root[data-cs-theme="dark"] .cs .cs-catalog .cs-threat-note {
+  background:#102e4d;border-color:#355b7c;color:#d9ecff;
+}
+/* Code review: keep colored diff rows meaningful, darken surrounding panels. */
+:root[data-cs-theme="dark"] .cs .cs-audit {
+  --a-ink:#e8f3ff;--a-muted:#aac4df;--a-blue:#85caff;
+  --a-deep:#a8dbff;--a-line:#315474;--a-soft:#163856;--a-card:#102945;
+  color:#e8f3ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit :is(.cs-audit-card,.cs-audit-source,.cs-audit-github-form,.cs-audit-selected) {
+  background:#102945;border-color:#315474;color:#e8f3ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit :is(.cs-audit-card-heading h2,.cs-audit-results-head h2,.cs-audit-source strong,.cs-audit-empty h3) {
+  color:#edf7ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit :is(.cs-audit-card-heading p,.cs-audit-source small,.cs-audit-hint,.cs-audit-empty p) {
+  color:#b9d2eb;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-hero {
+  background:linear-gradient(115deg,#0e3458,#174e7a);
+  border-color:#3376a6;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-hero h1 {color:#fff}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-hero p {color:#d5ebff}
+:root[data-cs-theme="dark"] .cs .cs-audit :is(.cs-audit-source.is-selected,.cs-audit-dropzone,.cs-audit-ai-option) {
+  background:#153959;border-color:#4179a6;color:#e1f1ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-field input {
+  background:#0c2540;border-color:#3e688e;color:#eaf5ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-field>label {color:#c9e6ff}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-kpis>div {
+  background:#153958;border-color:#315a7e;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-kpis strong {color:#f0f7ff}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-kpis span {color:#b4cde5}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-codefix {
+  border-color:#386487;
+}
+/* Keep the code editor high contrast in both themes while preserving red/green diff. */
+:root[data-cs-theme="dark"] .cs .cs-codefix {
+  background:#112f4e;border:1px solid #3a6688;color:#e9f5ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-heading h4 {color:#eaf6ff}
+:root[data-cs-theme="dark"] .cs .cs-codefix-heading p {color:#bdd7ed}
+:root[data-cs-theme="dark"] .cs .cs-codefix-column,
+:root[data-cs-theme="dark"] .cs .cs-codefix-results section {
+  background:#0e2945;border-color:#39617f;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-column h5 {
+  background:#194465;color:#d1ebff;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-code,
+:root[data-cs-theme="dark"] .cs .cs-codefix-replacement {
+  background:#0b243d;color:#e7f3ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-line code,
+:root[data-cs-theme="dark"] .cs .cs-codefix-replacement code {
+  color:#e4f2ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-line.is-risk {
+  background:#573821;border-left-color:#ffb36b;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-line>span {
+  border-color:#31516b;color:#acc5db;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-placeholder {
+  background:#0d2945;color:#c6dbee;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-diff,
+:root[data-cs-theme="dark"] .cs .cs-codefix-project-context,
+:root[data-cs-theme="dark"] .cs .cs-codefix-format {
+  background:#122f4e;border-color:#345e7f;color:#e1efff;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-diff-header h5,
+:root[data-cs-theme="dark"] .cs .cs-codefix-format label {color:#d9efff}
+:root[data-cs-theme="dark"] .cs .cs-codefix-diff>p,
+:root[data-cs-theme="dark"] .cs .cs-codefix-foot,
+:root[data-cs-theme="dark"] .cs .cs-codefix-format p {color:#b4cce3}
+:root[data-cs-theme="dark"] .cs .cs-codefix-project-context-body>div {
+  background:#193d5d;border-color:#3f6d91;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-project-context-body strong,
+:root[data-cs-theme="dark"] .cs .cs-codefix-project-context-body p {color:#d1eaff}
+:root[data-cs-theme="dark"] .cs .cs-codefix-format select {
+  background:#153858;color:#eff8ff;border-color:#5080a6;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-buttons button:not(.cs-codefix-main),
+:root[data-cs-theme="dark"] .cs .cs-codefix-toggle {
+  background:#173c60;color:#ddf2ff;border-color:#43759f;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-diff-line.context {
+  background:#0d2944;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-diff-line.context code {color:#d9eafb}
+:root[data-cs-theme="dark"] .cs .cs-codefix-diff-line.added {
+  background:#174832;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-diff-line.added code {color:#d9fce9}
+:root[data-cs-theme="dark"] .cs .cs-codefix-diff-line.removed {
+  background:#542c36;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-diff-line.removed code {color:#ffe0e6}
+/* Dark authentication keeps the existing login/register behavior unchanged. */
+:root[data-cs-theme="dark"] .cs > .auth {
+  --bg:#071626;--sf:#102945;--sf2:#0b2038;--bd:#294867;
+  --ac:#85caff;--tx:#e6f1ff;--mu:#abc2db;
+  background:#071626;color:#e6f1ff;
+}
+:root[data-cs-theme="dark"] .cs > .auth .auth-r {
+  background:linear-gradient(140deg,#0c2440,#071626);
+}
+:root[data-cs-theme="dark"] .cs > .auth .auth-r .form h2 {color:#f0f8ff}
+:root[data-cs-theme="dark"] .cs > .auth .auth-r .form .inp {
+  background:#102f50;border-color:#3c6586;
+}
+:root[data-cs-theme="dark"] .cs > .auth .auth-r .form input {color:#edf7ff}
+:root[data-cs-theme="dark"] .cs > .auth .auth-r .chip {
+  background:#193d5e;color:#c3e9ff;border-color:#3b7199;
+}
+:root[data-cs-theme="dark"] .cs > .auth .auth-r .note {
+  background:#153957;color:#d0e7f8;border-color:#315879;
+}
+/* Responsive: prevent wide controls from forcing horizontal scrolling. */
+@media(max-width:1100px) {
+ :root[data-cs-theme] .cs > .shell .top .who {display:none}
+}
+@media(max-width:780px) {
+ :root[data-cs-theme] .cs > .shell .top .cs-theme-label {display:none}
+ :root[data-cs-theme] .cs > .shell .cs-theme-toggle {width:38px;padding:7px}
+ :root[data-cs-theme] .cs > .shell .main {padding:16px 14px 30px}
+ :root[data-cs-theme] .cs > .shell .cs-ops .cs-ops-hero {padding:19px}
+ :root[data-cs-theme] .cs > .shell .cs-audit .cs-audit-card {padding:16px}
+}
+@media(max-width:520px) {
+ :root[data-cs-theme] .cs > .shell .top {gap:7px;padding:8px 11px}
+ :root[data-cs-theme] .cs > .shell .top .av {display:none}
+ :root[data-cs-theme] .cs > .shell .top .lnk {padding:4px}
+ :root[data-cs-theme] .cs > .shell .main {padding:13px 10px 25px}
+ :root[data-cs-theme] .cs > .shell .cs-ops .cs-ops-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce) {
+ :root[data-cs-theme] .cs .shell .nav {transition:none}
+ :root[data-cs-theme] .cs .cs-theme-toggle {transition:none}
+}
+
+/* Keyboard users: skip route navigation and jump directly into current view. */
+:root[data-cs-theme] .cs .cs-skip-button {
+  position:fixed;top:-100px;left:12px;z-index:100;
+  padding:10px 15px;border-radius:8px;
+  background:#176fc0;color:#fff;border:2px solid #a8dcff;
+  font:700 13px Inter,system-ui,sans-serif;cursor:pointer;
+}
+:root[data-cs-theme] .cs .cs-skip-button:focus-visible {top:12px}
+:root[data-cs-theme] .cs #cs-main:focus {outline:none}

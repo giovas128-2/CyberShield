@@ -44,7 +44,7 @@ export function Sidebar({ openIncidents, notifications, status, open, onClose }:
   const label = status.stale ? "Sin conexión" : status.demo ? "DATOS SIMULADOS" : "Backend conectado";
   return (
     <>
-      <aside className={`side ${open ? "open" : ""}`} aria-label="Navegación principal">
+      <aside id="cs-sidebar" className={`side ${open ? "open" : ""}`} aria-label="Navegación principal">
         <div className="side-brand"><Brand /></div>
         <nav>
           {NAV.map((group) => (

@@ -1,0 +1,338 @@
+/*
+ * CyberShield · Corrección de contraste de modo oscuro
+ * Solo presentación. No cambia componentes React ni estados de backend.
+ * Alcance: Cobertura MITRE (Protecciones), Catálogo y ficha de Servidores.
+ * Conserva colores semánticos rojo/ámbar/verde y el modo claro.
+ */
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell {
+  --csd-white:#102945;
+  --csd-ink:#eaf4ff;
+  --csd-muted:#bbd2e8;
+  --csd-line:#315a7c;
+  --csd-bg:transparent;
+  color:#eaf4ff;
+}
+
+/* PROTECCIONES · sección de cobertura y propuestas MITRE */
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell :is(.csd-panel,.csd-stat) {
+  background:#102945;
+  color:#eaf4ff;
+  border-color:#315a7c;
+  box-shadow:0 9px 25px #00000024;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell :is(
+  .csd-page-heading h2,.csd-sectionhead h2,.csd-panel h3,.csd-panel h4,
+  .csd-panel label,.csd-norm b,.csd-stat strong
+) { color:#edf7ff !important; }
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell :is(
+  .csd-page-heading p,.csd-sectionhead p,.csd-copy,.csd-muted,
+  .csd-stat small,.csd-norm small
+) { color:#bfd5e9; }
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell .csd-stat-heading {
+  color:#c4d9ef;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell .csd-stat-heading svg {
+  color:#a9d9ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell .csd-norm {
+  border-bottom-color:#315a7c;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell .csd-iconbox {
+  background:#1b4970;color:#a7dcff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell :is(input,select,textarea) {
+  background:#0c2540 !important;
+  color:#eef8ff !important;
+  border:1px solid #497394 !important;
+  color-scheme:dark;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell :is(input,textarea)::placeholder {
+  color:#a8c2dc;
+  opacity:1;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell :is(input,select,textarea):focus-visible {
+  border-color:#85caff !important;
+  outline:2px solid #85caff;
+  outline-offset:2px;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell .csd-pill-blue {
+  color:#c5e9ff;background:#1c4870;border-color:#487ea8;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell .csd-pill-slate {
+  color:#d0e3f6;background:#1a3b5a;border-color:#3f6486;
+}
+/* Conservar la identidad verde y ámbar de estados reales/simulados. */
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell .csd-pill-teal {
+  color:#9af2d6;background:#124638;border-color:#277e64;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell .csd-pill-amber {
+  color:#ffe3a8;background:#51381a;border-color:#916738;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell .csd-callout {
+  color:#cee7fa;background:#173c5b;border-color:#417094;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell .csd-panel form [role="status"] {
+  color:#99efd2 !important;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops-intel .csd-shell .csd-panel form [role="alert"] {
+  color:#ffb5c3 !important;
+}
+
+/* SERVIDORES · panel de ficha y bloques con datos */
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-detail,
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-control-detail {
+  background:linear-gradient(155deg,#102945,#0e253e);
+  color:#eaf4ff;
+  border:1px solid #365d80;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops :is(.cs-ops-detail,.cs-ops-control-detail) h3 {
+  color:#f1f8ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-subtle {
+  color:#bcd3e8;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-detail-icon {
+  background:#1b476d;color:#b4e2ff;border-color:#4a78a0;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-facts>div {
+  background:#193b5b;
+  border:1px solid #3b6486;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-facts small {
+  color:#b9d3ea;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-facts b {
+  color:#f0f8ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-record {
+  background:#112d49;color:#e9f5ff;border-color:#365d7e;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-record:hover {
+  background:#194061;border-color:#679bc4;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-record.is-selected {
+  background:#194a70;border-color:#78b6e7;
+  box-shadow:inset 3px 0 0 #85caff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-record-body strong {
+  color:#ecf7ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops :is(.cs-ops-record-body small,.cs-ops-record-target,.cs-server-agent-note) {
+  color:#b8d3e9;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-record-symbol {
+  background:#1a4468;color:#b2ddff;border-color:#456f91;
+}
+
+/* CATÁLOGO · títulos, clasificaciones NIST/CIS y metadatos */
+:root[data-cs-theme="dark"] .cs .cs-catalog :is(.cs-official-control,.cs-official-source,.cs-threat-item) {
+  background:#163551;
+  border-color:#416a8a;
+  color:#eaf4ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-catalog :is(
+  .cs-official-control h4,.cs-official-source h3,.cs-threat-item h3,
+  .cs-official-section-title h3
+) { color:#f2f8ff; }
+:root[data-cs-theme="dark"] .cs .cs-catalog :is(
+  .cs-official-ref-group strong,.cs-threat-item .cs-threat-id
+) {color:#9cdbff;}
+:root[data-cs-theme="dark"] .cs .cs-catalog :is(
+  .cs-official-ref-group small,.cs-official-control-head,
+  .cs-official-source-version,.cs-official-source-count,.cs-official-source small,
+  .cs-official-section-title p,.cs-official-foot,.cs-threat-description,
+  .cs-threat-metadata,.cs-official-counters span
+) {color:#c0d7ed;}
+:root[data-cs-theme="dark"] .cs .cs-catalog .cs-official-control-id {
+  color:#cbe9ff;background:#1b4b74;border:1px solid #5085ac;
+}
+:root[data-cs-theme="dark"] .cs .cs-catalog .cs-official-techniques a {
+  background:#1d4b70;border-color:#4c80a7;color:#d5efff;
+}
+:root[data-cs-theme="dark"] .cs .cs-catalog :is(
+  .cs-official-source a,.cs-threat-item a
+) {color:#9cddff;}
+:root[data-cs-theme="dark"] .cs .cs-catalog .cs-official-review-note {
+  background:#49361e;border-color:#896239;color:#ffe0ac;
+}
+:root[data-cs-theme="dark"] .cs .cs-catalog .cs-official-ai {
+  background:#153858;border-color:#3d6990;
+}
+:root[data-cs-theme="dark"] .cs .cs-catalog .cs-official-ai :is(strong,p) {
+  color:#d6edff;
+}
+:root[data-cs-theme="dark"] .cs .cs-catalog .cs-official-ai-result {
+  background:#102b46;border-color:#3f6789;color:#cce4f8;
+}
+:root[data-cs-theme="dark"] .cs .cs-catalog .cs-official-section-title,
+:root[data-cs-theme="dark"] .cs .cs-catalog .cs-threat-mitigations {
+  border-color:#365a7c;
+}
+
+/* No cambios para modo claro, dashboard o análisis de proyectos. */
+
+
+/* --------------------------------------------------------------
+   Ajustes adicionales basados en las capturas del navegador.
+   Solo dark mode, sin cambios de estructura ni lógica de negocio.
+   -------------------------------------------------------------- */
+
+/* Protecciones: las ocho tarjetas y su detalle usaban estilos light. */
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-protection {
+  background:#153553;
+  border:1px solid #39688c;
+  color:#f0f7ff;
+  box-shadow:0 4px 18px #00000022;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-protection:hover {
+  background:#1b4365;
+  border-color:#73b5e5;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-protection.is-selected {
+  background:#205075;
+  border-color:#85caff;
+  box-shadow:inset 0 0 0 1px #85caff,0 7px 19px #00000022;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-protection-icon {
+  background:#1e5077;
+  border-color:#407da9;
+  color:#b1dfff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-protection > strong {
+  color:#f2f8ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-protection-desc {
+  color:#cadff1;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-protection-meta {
+  color:#bddfff;
+  border-top-color:#426886;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-protection .cs-ops-kicker {
+  color:#99d6ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-control-detail {
+  background:#102e4c;
+  border-color:#406886;
+  color:#e9f5ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-control-detail h3 {
+  color:#f2f8ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-control-detail > p {
+  color:#c9dff0;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-mitre {
+  background:#143651;
+  border-color:#426e91;
+  color:#e5f2ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-mitre > strong {
+  color:#c0e4ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-mitre-list > div {
+  border-top-color:#3c6383;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-mitre-list b {
+  color:#e8f5ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-mitre-list small,
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-mitre > p {
+  color:#bcd5e9;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-empty {
+  color:#bcd5e9;
+}
+
+/* Servidores: formulario "Integración de servidores reales". */
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll {
+  background:linear-gradient(120deg,#122f4e,#102945);
+  border:1px solid #396486;
+  color:#eaf5ff;
+  box-shadow:0 10px 26px #00000027;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll-title > span {
+  background:#1d5077;
+  border-color:#417da7;
+  color:#b1e0ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll-title h2 {
+  color:#f1f8ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll-title p {
+  color:#c6dcf0;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll-toggle {
+  background:#1b4568;
+  color:#d9f1ff;
+  border-color:#4e7ca3;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll-toggle:hover {
+  background:#23587f;
+  border-color:#73b4e2;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll-tabs button:not(.is-active) {
+  background:#163a58;
+  color:#d6eaff;
+  border-color:#446d90;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll-tabs button:not(.is-active):hover {
+  background:#1e4c71;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll :is(
+  .cs-enroll-form label,
+  .cs-enroll-credentials label,
+  .cs-enroll-connection label
+) {
+  color:#d7e9fb;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll :is(input,select) {
+  background:#0d2742;
+  border:1px solid #4b779b;
+  color:#eff8ff;
+  color-scheme:dark;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll input::placeholder {
+  color:#aac5de;
+  opacity:1;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll :is(
+  .cs-enroll-existing,.cs-enroll-notice,.cs-enroll-steps
+) {
+  background:#193d5b;
+  border-color:#416d90;
+  color:#d7eaff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll :is(
+  .cs-enroll-steps h4,.cs-enroll-commands b
+) {
+  color:#d6edff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll :is(
+  .cs-enroll-steps p,.cs-enroll-setup-heading p
+) {
+  color:#c4dcec;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll .cs-enroll-setup-heading h3 {
+  color:#9ef0d0;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll .cs-enroll-setup {
+  border-top-color:#365e7e;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll .cs-enroll-secret button {
+  background:#1a466b;
+  color:#e0f1ff;
+  border-color:#507fa4;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll .cs-enroll-steps a {
+  color:#a4daff;
+}
+/* Mantener los avisos de error en rojo y los avisos de conexión en ámbar. */
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll .cs-enroll-error {
+  background:#492535;
+  border-color:#955069;
+  color:#ffd3dd;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-enroll .cs-enroll-connection p {
+  color:#ffda9f;
+}

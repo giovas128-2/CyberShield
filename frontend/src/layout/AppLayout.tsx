@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Menu } from "lucide-react";
 import { AlertModal } from "../components/AlertModal";
 import { OriginChip } from "../components/OriginChip";
+import { ThemeSwitch } from "../components/ThemeSwitch";
 import { Sidebar, NAV } from "../components/Sidebar";
 import { Toast } from "../components/Toast";
 import { useCyberShieldData } from "../hooks/useCyberShieldData";
@@ -27,6 +28,9 @@ export function AppLayout({ user, onLogout }: { user: User; onLogout: () => void
 
   return (
     <div className="shell">
+      <button type="button" className="cs-skip-button" onClick={() => document.getElementById("cs-main")?.focus()}>
+        Ir al contenido principal
+      </button>
       <Sidebar
         openIncidents={abiertos}
         notifications={ctx.notifications.length}
@@ -37,15 +41,16 @@ export function AppLayout({ user, onLogout }: { user: User; onLogout: () => void
 
       <div className="shell-body">
         <header className="top">
-          <button className="menu-btn" onClick={() => setMenuOpen(true)} aria-label="Abrir menú"><Menu size={20} /></button>
+          <button type="button" className="menu-btn" onClick={() => setMenuOpen(true)} aria-controls="cs-sidebar" aria-expanded={menuOpen} aria-label="Abrir menú"><Menu size={20} /></button>
           <span className="crumb">CyberShield <span>›</span> <b>{current?.[1] ?? "Detalle"}</b></span>
           <span className="sp" />
           <OriginChip demo={ctx.demo} stale={ctx.stale} at={ctx.updatedAt} />
+          <ThemeSwitch />
           <div className="av">{user?.name?.slice(0, 2).toUpperCase()}</div>
           <div className="who" style={{ lineHeight: 1.2 }}>{user?.name}<div className="mu" style={{ fontSize: 11 }}>{currentUserDisplay().role}</div></div>
           <button className="lnk" style={{ color: "var(--mu)" }} onClick={onLogout}>Salir</button>
         </header>
-        <main className="main"><Outlet context={ctx} /></main>
+        <main id="cs-main" tabIndex={-1} className="main"><Outlet context={ctx} /></main>
       </div>
 
       {ctx.alertInc && (
