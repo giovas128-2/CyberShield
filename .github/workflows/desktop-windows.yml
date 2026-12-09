@@ -46,9 +46,12 @@ jobs:
       - name: Instalar Electron y generar instalador
         if: steps.icon.outputs.present == 'true'
         shell: pwsh
+        working-directory: desktop
         run: |
-          npm install --prefix desktop --no-audit --no-fund
-          npm run dist:win --prefix desktop
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run dist:win
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: steps.icon.outputs.present == 'true'
         with:
