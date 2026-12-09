@@ -1,0 +1,110 @@
+/*
+ * CyberShield · contraste de Análisis de proyectos (solo modo oscuro).
+ * Corrección de las capturas del 09-dic-2026.
+ * No altera el DOM, estados, resultados de seguridad ni el modo claro.
+ */
+
+/* Nombres de las reglas del panel lateral y el texto de ayuda. */
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-rules-list strong {
+  color:#ecf6ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-rules-list small,
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-rules-foot {
+  color:#bcd5ea;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-rule-dot {
+  background:#83caff;
+  box-shadow:0 0 0 4px #235176;
+}
+
+/* Texto del interruptor de Ollama y las advertencias de la carga. */
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-ai-copy strong {
+  color:#edf7ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-ai-copy span,
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-form-foot,
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-hint,
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-project-context-warning {
+  color:#c2daee;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-dropzone :is(strong,span,p) {
+  color:#daeeff;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-dropzone .cs-audit-upload-hint {
+  color:#b9d5eb;
+}
+
+/* Cuatro recuadros blancos debajo de las estadísticas principales. */
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-archive-stats > div {
+  background:#193b5a;
+  border:1px solid #416c8d;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-archive-stats strong {
+  color:#eef8ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-archive-stats span {
+  color:#c6dbee;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-engine strong {
+  color:#c5e8ff;
+}
+
+/* Fondo blanco de los hallazgos: ahora forma parte del panel oscuro.
+   El verde de las recomendaciones indica una acción preventiva, no un éxito validado. */
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-finding {
+  background:#112d49;
+  border-color:#3c6585;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-finding-details {
+  background:#142f4c;
+  border-top:1px solid #385d7d;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-finding-note {
+  color:#c5d9eb;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-finding-note svg {
+  color:#86c9f7;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-recommendation {
+  background:#123d35;
+  border-color:#34795f;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-recommendation strong {
+  color:#a6f0d2;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-recommendation p {
+  color:#d2f4e3;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-finding-details .cs-codefix-toggle {
+  background:#194465;
+  color:#e8f5ff;
+  border:1px solid #4d81a9;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-finding-details .cs-codefix-toggle:hover {
+  background:#24577b;
+  border-color:#83caff;
+}
+
+/* Evitar otra tarjeta casi blanca en el aviso de sintaxis no comprobada.
+   Los estados analizados/advertencia conservan su verde/ámbar. */
+:root[data-cs-theme="dark"] .cs .cs-codefix .cs-codefix-syntax {
+  background:#173a58;
+  border-color:#4b7597;
+  color:#e0efff;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix .cs-codefix-syntax.parsed {
+  background:#123c34;
+  border-color:#367660;
+  color:#c6f5e0;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix .cs-codefix-syntax.syntax_issue,
+:root[data-cs-theme="dark"] .cs .cs-codefix .cs-codefix-syntax.redacted {
+  background:#4a3227;
+  border-color:#916040;
+  color:#ffe0bd;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix .cs-codefix-diff>summary::after {
+  color:#b9dbf2;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix .cs-codefix-minus {color:#ff9ca9}
+:root[data-cs-theme="dark"] .cs .cs-codefix .cs-codefix-plus {color:#8ce3b6}
