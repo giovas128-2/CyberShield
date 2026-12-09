@@ -1,0 +1,61 @@
+name: CyberShield Desktop - Windows
+
+on:
+  push:
+    branches: ["feature/cybershield-desktop"]
+    paths:
+      - "desktop/**"
+      - "frontend/**"
+      - ".github/workflows/desktop-windows.yml"
+  pull_request:
+    paths:
+      - "desktop/**"
+      - "frontend/**"
+      - ".github/workflows/desktop-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop-source-and-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Compilar frontend original de CyberShield
+        run: |
+          npm ci --prefix frontend
+          npm run build --prefix frontend
+      - name: Pruebas de servidor local y rutas
+        run: node --test desktop/test/server.test.cjs
+      - name: Verificar logo ICO original
+        id: icon
+        shell: pwsh
+        run: |
+          if (Test-Path 'desktop/build/icon.ico') {
+            "present=true" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Host 'Falta el logo en GitHub. Extrae desktop/build/icon.ico del paquete inicial.'
+            "present=false" >> $env:GITHUB_OUTPUT
+          }
+      - name: Instalar Electron y generar instalador
+        if: steps.icon.outputs.present == 'true'
+        shell: pwsh
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run dist:win
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: steps.icon.outputs.present == 'true'
+        with:
+          name: CyberShield-Desktop-Windows-x64
+          path: desktop/release/*.exe
+          if-no-files-found: error
+          retention-days: 14

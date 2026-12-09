@@ -1,0 +1,26 @@
+{
+  "name": "cybershield-desktop",
+  "productName": "CyberShield",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CyberShield Desktop - cliente de seguridad",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --test test/server.test.cjs",
+    "dist:win": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "mx.cybershield.desktop",
+    "productName": "CyberShield",
+    "directories": { "output": "release" },
+    "files": ["main.cjs", "preload.cjs", "setup.html", "server.cjs", "build/icon.ico", "package.json"],
+    "extraResources": [{"from": "../frontend/dist", "to": "renderer"}],
+    "win": { "icon": "build/icon.ico", "target": ["nsis"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true }
+  }
+}
