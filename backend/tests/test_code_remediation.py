@@ -232,6 +232,45 @@ class CodeRemediationTests(unittest.TestCase):
         self.assertNotIn("exec('bad')", json.dumps(ctx))
         self.assertEqual(result["context_used"], ctx)
 
+    def test_php_legacy_password_hash_reference(self):
+        payload = {
+            "file": "components/verificarUsuario.php",
+            "line": 83, "rule": "CS-CODE-08",
+            "excerpt": (
+                "$coincide = $esHash ? password_verify($contrasena, $guardada)\n"
+                ": ($config['permitir_password_texto'] && hash_equals($guardada, $contrasena));"
+            ),
+        }
+        with patch("app.services.intelligence.code_remediation._enabled", return_value=False):
+            result = suggest_local_remediation(payload)
+        self.assertIn("password_verify($contrasena, $guardada)", result["example_code"])
+        self.assertIn("migrar", result["example_condition"])
+        self.assertFalse(result["automatic_application"])
+        self.assertEqual(result["syntax_check"]["status"], "unsupported")
+
+    def test_php_sensitive_config_placeholder_never_copied(self):
+        payload = {
+            "file": "includes/config_local.php",
+            "line": 9, "rule": "CS-CODE-07",
+            "excerpt": "[POSIBLE DATO SENSIBLE OCULTO]",
+        }
+        with patch("app.services.intelligence.code_remediation._enabled", return_value=False):
+            result = suggest_local_remediation(payload)
+        self.assertIn("getenv('DB_PASSWORD')", result["example_code"])
+        self.assertIn("marcador de ejemplo", result["example_condition"])
+        self.assertNotIn("CREDENTIAL_DUMMY_123456", result["example_code"])
+        self.assertFalse(result["automatic_application"])
+
+    def test_php_does_not_invent_template_for_unrelated_rule(self):
+        payload = {
+            "file": "includes/comercio.php",
+            "line": 2, "rule": "CS-CODE-03",
+            "excerpt": "$q = $db->prepare('SELECT * FROM users WHERE id=?');",
+        }
+        with patch("app.services.intelligence.code_remediation._enabled", return_value=False):
+            result = suggest_local_remediation(payload)
+        self.assertIsNone(result["example_code"])
+
     def test_reject_unknown_rule_and_path(self):
         for path, rule in [("../unsafe.py", "CS-CODE-01"), ("app.py", "CS-CODE-999")]:
             with self.assertRaises(ValueError):

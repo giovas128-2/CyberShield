@@ -52,3 +52,45 @@ def conditional_python_example(path: str, rule: str, snippet: str,
         )
         return {"code": code, "condition": condition}
     return None
+
+
+def conditional_php_example(path: str, rule: str, snippet: str) -> dict | None:
+    """Ejemplos PHP orientativos; nunca son parches completos ni aplicados.
+
+    No se infieren esquemas, conexiones, contraseñas ni dependencias. Los
+    fragmentos para PHP se muestran incluso cuando Ollama no puede justificarlos.
+    """
+    if not path.lower().endswith(".php"):
+        return None
+    if (rule == "CS-CODE-08" and "hash_equals" in snippet
+            and "$guardada" in snippet and "$contrasena" in snippet
+            and "permitir_password_texto" in snippet):
+        return {
+            "code": "$coincide = password_verify($contrasena, $guardada);",
+            "condition": (
+                "Ejemplo SOLO después de migrar TODAS las contraseñas heredadas "
+                "a hashes creados con password_hash(). Si permitir_password_texto "
+                "ya es false, el acceso en texto plano está deshabilitado en esa "
+                "configuración y el cambio sería limpieza preventiva. "
+                "Hay que adaptar la lógica completa y probar cuentas antiguas."
+            ),
+        }
+    if (rule == "CS-CODE-07" and "/config" in path.lower()
+            and "[POSIBLE DATO SENSIBLE OCULTO]" in snippet):
+        return {
+            "code": (
+                "$dbPassword = getenv('DB_PASSWORD');\n"
+                "if ($dbPassword === false || $dbPassword === '') {\n"
+                "    throw new RuntimeException('Falta DB_PASSWORD en el servidor');\n"
+                "}\n"
+                "// Incorporar $dbPassword en el arreglo de conexion PDO."
+            ),
+            "condition": (
+                "Referencia ilustrativa, NO reemplazo directo del archivo. "
+                "Solo si el valor detectado es una contraseña REAL, configura "
+                "DB_PASSWORD fuera del ZIP, verifica la variable en el arranque "
+                "y adapta el nombre del campo. Si es un marcador de ejemplo, "
+                "no se necesita sustituirlo. Rota secretos realmente expuestos."
+            ),
+        }
+    return None

@@ -10,7 +10,7 @@ from typing import Any
 
 from app.services.intelligence.code_review import is_allowed
 from app.services.intelligence.project_context import build_project_context, safe_names
-from app.services.intelligence.safe_fix_examples import conditional_python_example
+from app.services.intelligence.safe_fix_examples import conditional_python_example, conditional_php_example
 from app.services.intelligence.syntax_validation import check_proposal_syntax
 from app.services.intelligence.local_ollama import (
     LocalAIUnavailable, _call_local, _enabled, _model, local_ai_status,
@@ -133,6 +133,8 @@ def suggest_local_remediation(request: dict) -> dict:
     safe_lines = [mask_line(part, from_path)[0] for part in excerpt.splitlines()[:16]]
     sample = "\n".join(safe_lines)
     example = conditional_python_example(from_path, rule, sample, input_format)
+    if example is None:
+        example = conditional_php_example(from_path, rule, sample)
     advice = {
         "mode": "rules_only",
         "file": from_path,
