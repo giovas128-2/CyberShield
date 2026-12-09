@@ -24,8 +24,8 @@ PATTERNS = (
      r"\bshell\s*=\s*True\b|\b(?:exec|system)\s*\(\s*\$_(?:GET|POST|REQUEST)", "CWE-78",
      "Evita ejecutar órdenes construidas con datos externos y usa APIs seguras."),
     ("CS-CODE-03", "high", "Posible consulta SQL por concatenación",
-     r"\b(?:SELECT\b[^\r\n]{0,90}?\bFROM\b|INSERT\s+INTO\b|UPDATE\s+[A-Za-z_]\w*\s+SET\b|DELETE\s+FROM\b)[^\r\n]{0,120}(?:\+|\$\{|\{\w+\}|\$_(?:GET|POST))", "CWE-89",
-     "Si es SQL real y recibe datos externos, usa consultas parametrizadas; verifica el contexto de la coincidencia."),
+     r"\b(?:SELECT\b[^\r\n]{0,200}?\bFROM\b|INSERT\s+INTO\b|UPDATE\s+[A-Za-z_]\w*\s+SET\b|DELETE\s+FROM\b)", "CWE-89",
+     "Una consulta estática o parametrizada no implica inyección. Si se incorporan entradas externas al SQL, usa parámetros preparados."),
     ("CS-CODE-04", "medium", "Verificación TLS deshabilitada",
      r"verify\s*=\s*False\b|rejectUnauthorized\s*:\s*false", "CWE-295",
      "Mantén la validación de certificados TLS habilitada."),
@@ -48,6 +48,60 @@ PATTERNS = (
      r"\bhashlib\.(?:md5|sha1)\s*\(|\bcreateHash\s*\(\s*['\"](?:md5|sha1)['\"]", "CWE-327",
      "Comprueba el uso: MD5/SHA-1 no son adecuados para firmas ni contraseñas. Para contraseñas usa hashes adaptativos."),
 )
+
+_SQL_STATEMENT = re.compile(
+    r"\b(?:SELECT\b.{0,150}?\bFROM\b|INSERT\s+INTO\b|"
+    r"UPDATE\s+[A-Za-z_]\w*\s+SET\b|DELETE\s+FROM\b)", re.IGNORECASE
+)
+_SQL_INTERPOLATION = re.compile(
+    r"\$\{[^}\r\n]{1,70}\}|\{\$[A-Za-z_]\w*\}|\$[A-Za-z_]\w*"
+    r"|\{[A-Za-z_][\w.]{0,40}\}"
+)
+
+
+def _quoted_segments(line: str):
+    """Recupera literales pequeños de una línea sin evaluar la sintaxis ajena."""
+    i = 0
+    while i < len(line):
+        if line[i] not in ("'", '"', "\x60"):
+            i += 1
+            continue
+        quote = line[i]
+        start = i
+        i += 1
+        content = []
+        while i < len(line):
+            if line[i] == "\\" and i + 1 < len(line):
+                content.extend((line[i], line[i + 1]))
+                i += 2
+            elif line[i] == quote:
+                yield start, i, "".join(content), quote
+                i += 1
+                break
+            else:
+                content.append(line[i])
+                i += 1
+
+
+def _possible_dynamic_sql(line: str) -> bool:
+    """Heurística conservadora: solo si hay SQL dentro de una cadena y
+    señales de concatenación/interpolación. No equivale a análisis de flujo.
+    Evita confundir el '+' de UPDATE stock=stock+? o variables posteriores
+    a PDO->execute() con una consulta SQL construida dinámicamente.
+    """
+    for start, end, literal, quote in _quoted_segments(line):
+        if not _SQL_STATEMENT.search(literal):
+            continue
+        if quote != "'" and _SQL_INTERPOLATION.search(literal):
+            return True
+        if start > 0 and line[start - 1] in ("f", "F") and re.search(r"\{[^}]+\}", literal):
+            return True
+        if re.match(r"\s*[+.]\s*(?:\$[A-Za-z_]|\w|\()", line[end + 1:]):
+            return True
+        if re.search(r"[+.]\s*$", line[:start]):
+            return True
+    return False
+
 
 def is_allowed(path: str) -> bool:
     if not isinstance(path, str) or not path or len(path) > 240 or "\x00" in path:
@@ -91,6 +145,8 @@ def scan_sources(files: list[dict[str, str]]) -> dict[str, Any]:
                 continue
             for rule_id, severity, title, pattern, cwe, recommendation in PATTERNS:
                 if re.search(pattern, line, re.IGNORECASE):
+                    if rule_id == "CS-CODE-03" and not _possible_dynamic_sql(line):
+                        continue
                     findings.append({
                         "id": f"{path}:{number}:{rule_id}",
                         "file": path, "line": number,

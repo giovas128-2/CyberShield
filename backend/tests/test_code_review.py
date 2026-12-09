@@ -47,6 +47,31 @@ class CodeReviewTests(unittest.TestCase):
         scan = scan_sources([{"path": "unsafe.py", "content": "exec(user_input)"}])
         self.assertTrue(any(f["rule"] == "CS-CODE-01" for f in scan["findings"]))
 
+    def test_php_pdo_prepared_queries_not_injection(self):
+        samples = [
+            "$q=$db->prepare('UPDATE productos SET stock=stock+? WHERE id=?')->execute([$cantidad,$id]);",
+            "if(isset($_GET['editar'])) {$q=$conexion->prepare('SELECT id,nombre FROM empleados WHERE id=?');$q->execute([(int)$_GET['editar']]);}",
+            "try{$q=dbTienda()->prepare('SELECT id,producto FROM productos WHERE id=?');$q->execute([(int)($_GET['id']??0)]);}",
+            "$q=$conexion->prepare('SELECT id,producto FROM productos WHERE id=?'); $q->execute([(int)$_GET['editar']]);",
+        ]
+        scan = scan_sources([{"path": "includes/comercio.php", "content": "\n".join(samples)}])
+        self.assertFalse(any(f["rule"] == "CS-CODE-03" for f in scan["findings"]))
+
+    def test_php_actual_concatenation_is_still_flagged(self):
+        sql = "$query = 'SELECT id FROM usuarios WHERE id=' . $id;"
+        scan = scan_sources([{"path": "query.php", "content": sql}])
+        self.assertTrue(any(f["rule"] == "CS-CODE-03" for f in scan["findings"]))
+
+    def test_js_sql_interpolation_is_still_flagged(self):
+        sql = "const query = \x60SELECT id FROM users WHERE id=\${id}\x60;"
+        scan = scan_sources([{"path": "query.ts", "content": sql}])
+        self.assertTrue(any(f["rule"] == "CS-CODE-03" for f in scan["findings"]))
+
+    def test_python_fstring_sql_is_still_flagged(self):
+        sql = 'query = f"SELECT id FROM users WHERE id={id}"'
+        scan = scan_sources([{"path": "query.py", "content": sql}])
+        self.assertTrue(any(f["rule"] == "CS-CODE-03" for f in scan["findings"]))
+
     def test_find_tls_disabled(self):
         data = scan_sources([{"path": "api.py", "content": "requests.get(url, verify=False)"}])
         self.assertTrue(any(x["cwe"] == "CWE-295" for x in data["findings"]))
