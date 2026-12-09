@@ -100,6 +100,22 @@ def project_advice(scan: dict, files: list[str], context: dict | None = None) ->
             "rule": rule,
         } for f in matched[:3]]
         number = cwe.partition("-")[-1]
+        if rule == "CS-CODE-03" and all(
+            item.get("risk_evidence") == "dynamic_fragment_origin_unknown"
+            for item in matched
+        ):
+            priority = "medium"
+            title = "Comprobar origen de filtros SQL dinámicos"
+            reason = (
+                "Se observan fragmentos de SQL construidos dinámicamente, pero "
+                "no se ha demostrado que provengan de entradas inseguras. "
+                "Las consultas preparadas y las listas permitidas pueden ser adecuadas."
+            )
+            action = (
+                "Rastrear $where y demás variables hasta su construcción. "
+                "Conservar consultas preparadas y listas de fragmentos constantes "
+                "si están correctamente implementadas; parametrizar valores externos."
+            )
         recommendations.append({
             "id": f"code:{rule}",
             "title": title, "priority": priority,

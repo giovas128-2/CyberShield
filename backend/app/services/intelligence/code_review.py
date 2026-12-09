@@ -103,6 +103,18 @@ def _possible_dynamic_sql(line: str) -> bool:
     return False
 
 
+def _sql_evidence_class(line: str) -> str:
+    """Distingue interpolación de entrada directa de SQL dinámico no trazado.
+
+    No verifica el flujo de datos. No clasificar automáticamente como inyección
+    un filtro armado con constantes/allowlist y ejecutado por PDO::prepare.
+    """
+    direct_request = re.search(r"\$_(?:GET|POST|REQUEST|COOKIE)\b", line)
+    if direct_request:
+        return "direct_request_needs_verification"
+    return "dynamic_fragment_origin_unknown"
+
+
 def is_allowed(path: str) -> bool:
     if not isinstance(path, str) or not path or len(path) > 240 or "\x00" in path:
         return False
@@ -147,13 +159,27 @@ def scan_sources(files: list[dict[str, str]]) -> dict[str, Any]:
                 if re.search(pattern, line, re.IGNORECASE):
                     if rule_id == "CS-CODE-03" and not _possible_dynamic_sql(line):
                         continue
+                    sql_kind = _sql_evidence_class(line) if rule_id == "CS-CODE-03" else None
                     findings.append({
                         "id": f"{path}:{number}:{rule_id}",
                         "file": path, "line": number,
-                        "rule": rule_id, "severity": severity,
-                        "title": title, "cwe": cwe,
+                        "rule": rule_id,
+                        "severity": ("high" if sql_kind == "direct_request_needs_verification"
+                                     else "medium" if sql_kind else severity),
+                        "title": ("Consulta SQL dinámica: comprobar origen de fragmentos"
+                                  if sql_kind == "dynamic_fragment_origin_unknown" else title),
+                        "cwe": cwe,
                         "recommendation": recommendation,
-                        "evidence": "Coincidencia de patrón; revisar el contexto y los datos de entrada",
+                        "evidence": (
+                            "SQL dinámico detectado, pero el fragmento no prueba entrada no confiable. "
+                            "Verifica el origen de variables, listas permitidas y parámetros preparados."
+                            if sql_kind == "dynamic_fragment_origin_unknown" else
+                            "La consulta parece incluir una entrada HTTP directa. "
+                            "Comprueba los datos y verifica el flujo antes de afirmar una inyección."
+                            if sql_kind else
+                            "Coincidencia de patrón; revisar el contexto y los datos de entrada"
+                        ),
+                        "risk_evidence": sql_kind,
                         "verification": "unverified",
                     })
                     if len(findings) >= 100:

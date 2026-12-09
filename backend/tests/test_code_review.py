@@ -72,6 +72,36 @@ class CodeReviewTests(unittest.TestCase):
         scan = scan_sources([{"path": "query.py", "content": sql}])
         self.assertTrue(any(f["rule"] == "CS-CODE-03" for f in scan["findings"]))
 
+    def test_sql_dynamic_variable_is_review_not_confirmed_injection(self):
+        sample = (
+            '$w = implode(" AND ", $where);' + "\n" +
+            '$logs = $fetch("SELECT origen, cuenta_id FROM movimientos WHERE $w", []);'
+        )
+        scan = scan_sources([{"path": "includes/analitica.php", "content": sample}])
+        matches = [f for f in scan["findings"] if f["rule"] == "CS-CODE-03"]
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["severity"], "medium")
+        self.assertEqual(matches[0]["risk_evidence"], "dynamic_fragment_origin_unknown")
+        self.assertEqual(matches[0]["verification"], "unverified")
+        self.assertIn("no prueba", matches[0]["evidence"])
+
+    def test_direct_php_superglobal_query_still_high(self):
+        sample = '$query = "SELECT id FROM usuarios WHERE id=" . $_GET["id"];'
+        scan = scan_sources([{"path": "query.php", "content": sample}])
+        findings = [f for f in scan["findings"] if f["rule"] == "CS-CODE-03"]
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0]["severity"], "high")
+        self.assertEqual(findings[0]["risk_evidence"], "direct_request_needs_verification")
+
+    def test_advisor_downgrades_unverified_sql_fragment(self):
+        from app.services.intelligence.project_advisor import project_advice
+        sample = '$sql = "SELECT id FROM productos WHERE $where";'
+        scan = scan_sources([{"path": "includes/analitica.php", "content": sample}])
+        report = project_advice(scan, scan["files"])
+        rec = next(r for r in report["recommendations"] if r["id"] == "code:CS-CODE-03")
+        self.assertEqual(rec["priority"], "medium")
+        self.assertIn("Comprobar origen", rec["title"])
+
     def test_find_tls_disabled(self):
         data = scan_sources([{"path": "api.py", "content": "requests.get(url, verify=False)"}])
         self.assertTrue(any(x["cwe"] == "CWE-295" for x in data["findings"]))
