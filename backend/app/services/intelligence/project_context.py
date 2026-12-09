@@ -154,7 +154,7 @@ def build_project_context(sources: list[dict], project_map: dict | None = None) 
         "files": files,
         "note": (
             "Contexto estático y parcial de los archivos admitidos: imports "
-            "(heurísticos en PHP/Java/Ruby/Go), 
+            "(heurísticos en PHP/Java/Ruby/Go), "
             "símbolos y nombres de dependencias declaradas en package.json. "
             "Los archivos cercanos solo comparten carpeta. No se conocen llamadas "
             "reales, versiones instaladas ni flujos de datos; no se envían "
