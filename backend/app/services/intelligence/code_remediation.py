@@ -218,7 +218,7 @@ def suggest_local_remediation(request: dict) -> dict:
                 "estáticas, no prueban instalaciones ni relaciones reales. "
                 "Siempre da pasos y pruebas concretas para este lenguaje; no consejos vagos. "
                 "Si no justificas un reemplazo, no inventes parches al proyecto. "
-                "Sin formato declarado ni contexto suficiente, evita inventar código. 
+                "Sin formato declarado ni contexto suficiente, evita inventar código. "
                 "Un ejemplo condicional no es un parche comprobado. "
                 "Las recomendaciones son borradores, no cambios aplicados."
             ),
