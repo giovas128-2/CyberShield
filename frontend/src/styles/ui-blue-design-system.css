@@ -1,0 +1,297 @@
+/*
+ * CyberShield 2026 · Sistema visual definitivo azul claro / azul oscuro
+ * Referencia: Análisis de proyectos y las maquetas Light/Dark revisadas.
+ * Este archivo SOLO modifica estilos; no cambia endpoints, rutas, lógica,
+ * permisos, botones ni acciones defensivas.
+ * Cargar DESPUÉS de ui-blue-contrast-fixes.css.
+ */
+
+/* Tokens: textos, superficies y control visual consistente. */
+:root[data-cs-theme="light"] .cs {
+  --ui-surface:#ffffff;--ui-surface-alt:#f3f8ff;
+  --ui-surface-hover:#eaf4ff;--ui-border:#d4e4f4;
+  --ui-text:#15395f;--ui-muted:#536f8d;--ui-accent:#176fc0;
+  --ui-accent-ink:#ffffff;--ui-focus:#176fc0;
+  --ui-shadow:0 8px 26px #164d7b12;--ui-secondary:#e7f3ff;
+}
+:root[data-cs-theme="dark"] .cs {
+  --ui-surface:#102945;--ui-surface-alt:#153553;
+  --ui-surface-hover:#1d4466;--ui-border:#345c7e;
+  --ui-text:#edf7ff;--ui-muted:#bbd2e9;--ui-accent:#85caff;
+  --ui-accent-ink:#092943;--ui-focus:#85caff;
+  --ui-shadow:0 10px 27px #00000030;--ui-secondary:#153b5b;
+}
+:root[data-cs-theme] .cs > .shell {
+  color:var(--ui-text);
+  font-feature-settings:"tnum" 1;
+}
+:root[data-cs-theme] .cs > .shell :is(
+  .card,.soc-panel,.soc-kpi,.ev-pane,.ev-box,.tw,.cfg-card,
+  .cs-ops-card,.cs-ops-stat
+) {
+  border-radius:14px;
+}
+:root[data-cs-theme] .cs > .shell :is(.card,.soc-panel,.soc-kpi,.ev-pane,.ev-box,.tw) {
+  box-shadow:var(--ui-shadow);
+}
+:root[data-cs-theme] .cs > .shell :is(.h h1,.soc-heading h1,.cs-ops-hero h1) {
+  font-weight:800;letter-spacing:-.035em;
+}
+:root[data-cs-theme] .cs > .shell .h {
+  margin-bottom:clamp(8px,1.2vw,16px);
+  gap:12px;
+}
+:root[data-cs-theme] .cs > .shell .h .mu {
+  max-width:850px;line-height:1.65;
+}
+:root[data-cs-theme] .cs > .shell :is(
+  .card,.cfg-card,.soc-panel,.soc-kpi,.cs-ops-card,.cs-ops-stat
+) {min-width:0}
+:root[data-cs-theme] .cs > .shell :is(
+  .mu,.soc-muted,.soc-footnote,.soc-kpi-foot,.cfg-field small,
+  .cfg-footer-note,.cs-ops-subtle
+) {line-height:1.55}
+:root[data-cs-theme] .cs > .shell :is(.mono,.soc-mono,code) {
+  overflow-wrap:anywhere;
+}
+
+/* Controles: aspecto compartido y foco visible sin alterar su función. */
+:root[data-cs-theme] .cs :is(
+  .btn,.ab,.menu-btn,.cs-theme-toggle,.guide-toggle,.ic,
+  .cs-ops-tabs button,.cs-ops-record,.cs-ops-protection
+) {
+  transition:border-color .16s ease,background-color .16s ease,
+    box-shadow .16s ease,color .16s ease;
+}
+:root[data-cs-theme] .cs :is(
+  .btn,.ab,.menu-btn,.cs-theme-toggle,.guide-toggle
+) {border-radius:10px}
+:root[data-cs-theme] .cs :is(
+  .btn,.ab,.lnk,.guide-toggle,select,input,textarea,button
+):focus-visible {
+  outline:3px solid var(--ui-focus);
+  outline-offset:3px;
+}
+:root[data-cs-theme] .cs :is(button,a,summary,input,select,textarea):disabled {
+  cursor:not-allowed;
+}
+:root[data-cs-theme] .cs .btn.sm {min-height:36px}
+:root[data-cs-theme] .cs :is(.btn,.ab):not(:disabled):active {
+  transform:translateY(1px);
+}
+:root[data-cs-theme] .cs :is(.tw,.soc-tablewrap,.ev-table-wrap) {
+  min-width:0;max-width:100%;overflow-x:auto;
+  scrollbar-width:thin;
+}
+:root[data-cs-theme] .cs .tw table {width:100%;border-collapse:collapse}
+:root[data-cs-theme] .cs .tw th {
+  white-space:nowrap;text-align:left;
+  font-size:11px;font-weight:800;letter-spacing:.025em;
+}
+:root[data-cs-theme] .cs .tw td {
+  line-height:1.55;vertical-align:middle;
+}
+:root[data-cs-theme] .cs .tw td :is(.sv,.st) {white-space:nowrap}
+:root[data-cs-theme] .cs :is(.tw tr,.soc-eventtable tr) {
+  transition:background-color .14s ease;
+}
+:root[data-cs-theme] .cs .st {
+  font-weight:750;border-radius:7px;
+}
+:root[data-cs-theme="light"] .cs .st.t-vio {
+  color:#155a98;background:#e3f2ff;border-color:#bfddfa;
+}
+:root[data-cs-theme="dark"] .cs .st.t-vio {
+  color:#a8ddff;background:#153b5b;border-color:#3974a2;
+}
+:root[data-cs-theme="dark"] .cs > .shell :is(.card,.tw,.modal,.cfg-card) {
+  background:var(--ui-surface);border-color:var(--ui-border);color:var(--ui-text);
+}
+:root[data-cs-theme="dark"] .cs > .shell :is(.card h2,.card h3,.cfg-card h2,.modal h3) {
+  color:var(--ui-text);
+}
+:root[data-cs-theme="dark"] .cs > .shell :is(.tw th,.soc-eventtable th) {
+  background:#153653;color:#cde2f6;border-bottom:1px solid #3d6687;
+}
+:root[data-cs-theme="dark"] .cs > .shell :is(.tw td,.soc-eventtable td) {
+  color:#e3f1ff;border-color:#345c7e;
+}
+:root[data-cs-theme="dark"] .cs > .shell :is(.tw tbody tr:hover,.soc-eventtable tbody tr:hover) {
+  background:#1a4162;
+}
+:root[data-cs-theme="light"] .cs > .shell :is(.tw tbody tr:hover,.soc-eventtable tbody tr:hover) {
+  background:#edf6ff;
+}
+:root[data-cs-theme="dark"] .cs > .shell :is(.inp,.sel,.cfg-field select) {
+  background:#0c2641;color:#edf7ff;border:1px solid #497293;
+  color-scheme:dark;
+}
+:root[data-cs-theme="dark"] .cs > .shell :is(.inp,.sel,textarea,input)::placeholder {
+  color:#afc9de;opacity:1;
+}
+:root[data-cs-theme="light"] .cs > .shell :is(.inp,.sel,textarea,input)::placeholder {
+  color:#687f99;opacity:1;
+}
+:root[data-cs-theme="dark"] .cs > .shell .btn.gh {
+  background:#183c5e;border:1px solid #48779d;color:#e0f3ff;
+}
+:root[data-cs-theme="dark"] .cs > .shell .btn.gh:hover {
+  background:#225073;border-color:#80b6dc;
+}
+:root[data-cs-theme="light"] .cs > .shell .btn.gh:hover {
+  background:#e7f3ff;border-color:#97c8f2;
+}
+:root[data-cs-theme="dark"] .cs > .shell .lnk {color:#9fddff}
+
+/* Dashboard SOC: datos primero, alertas mantienen su semántica. */
+:root[data-cs-theme] .cs .soc-dashboard {min-width:0}
+:root[data-cs-theme] .cs .soc-kpis {gap:12px}
+:root[data-cs-theme] .cs .soc-kpi-num {
+  font-size:clamp(28px,2.3vw,37px);font-variant-numeric:tabular-nums;
+}
+:root[data-cs-theme] .cs .soc-card-head {gap:10px}
+:root[data-cs-theme] .cs .soc-panel {min-width:0}
+:root[data-cs-theme="dark"] .cs :is(.soc-kpi,.soc-panel) {
+  color:#edf7ff;background:#102945;border-color:#345c7e;
+}
+:root[data-cs-theme="dark"] .cs .soc-kpi-red {
+  background:linear-gradient(140deg,#3d2333,#122a43);border-color:#99596b;
+}
+:root[data-cs-theme="dark"] .cs .soc-kpi-amber {
+  background:linear-gradient(140deg,#403320,#122a43);border-color:#856635;
+}
+:root[data-cs-theme="dark"] .cs .soc-kpi-green {
+  background:linear-gradient(140deg,#18483b,#122a43);border-color:#377861;
+}
+:root[data-cs-theme="dark"] .cs .soc-card-head h2,
+:root[data-cs-theme="dark"] .cs .soc-kpi-num {color:#f0f8ff}
+:root[data-cs-theme="dark"] .cs :is(.soc-kpi-head,.soc-kpi-foot,.soc-muted,.soc-asset small) {
+  color:#bed5eb;
+}
+:root[data-cs-theme="dark"] .cs .soc-bar-row>span {color:#d3e5f5}
+:root[data-cs-theme="dark"] .cs .soc-track {background:#234460}
+:root[data-cs-theme="dark"] .cs .soc-track i {
+  background:linear-gradient(90deg,#367fca,#66c6f2);
+}
+:root[data-cs-theme="dark"] .cs .soc-incident:hover {background:#1d4262}
+:root[data-cs-theme="dark"] .cs .soc-eventtable th {color:#d5e8f9}
+:root[data-cs-theme="dark"] .cs :is(.soc-hero-alert,.soc-hero-contained,.soc-hero-safe) {
+  box-shadow:0 10px 28px #00000026;
+}
+
+/* Incidentes: listas seleccionables, detalle, respuestas y confirmación. */
+:root[data-cs-theme] .cs .inc {gap:16px;min-width:0}
+:root[data-cs-theme] .cs .il {min-width:0}
+:root[data-cs-theme] .cs .ic {
+  border-radius:12px;min-width:0;
+}
+:root[data-cs-theme] .cs .ic:hover {border-color:var(--ui-accent)}
+:root[data-cs-theme] .cs .ic.on {
+  box-shadow:inset 3px 0 0 var(--ui-accent);
+}
+:root[data-cs-theme="light"] .cs .ic.on {
+  background:#eaf4ff;border-color:#8ac1f0;
+}
+:root[data-cs-theme="dark"] .cs .ic {
+  background:#122f4d;color:#e8f4ff;border-color:#345d80;
+}
+:root[data-cs-theme="dark"] .cs .ic:hover {
+  background:#1a4062;border-color:#6ba7d4;
+}
+:root[data-cs-theme="dark"] .cs .ic.on {
+  background:#1c4568;border-color:#85caff;
+}
+:root[data-cs-theme="dark"] .cs .incident-detail {
+  background:#102945;border-color:#355c7c;color:#ecf7ff;
+}
+:root[data-cs-theme="dark"] .cs .kv >div,
+:root[data-cs-theme="dark"] .cs .kv3>div {
+  color:#e7f3ff;
+}
+:root[data-cs-theme="dark"] .cs .kv3 {background:#355c7d;border-color:#355c7d}
+:root[data-cs-theme="dark"] .cs .kv3>div {background:#153553}
+:root[data-cs-theme="dark"] .cs .investigation-guide {
+  background:#133552;border-color:#406889;color:#dceeff;
+}
+:root[data-cs-theme="dark"] .cs .guide-toggle {color:#a6dcff}
+:root[data-cs-theme="dark"] .cs :is(.response-panel,.recommendation-panel,.reco) {
+  background:#173a55;border-color:#457492;color:#dcefff;
+}
+:root[data-cs-theme="dark"] .cs :is(.recommendation-panel,.reco) b {color:#a7dcff}
+:root[data-cs-theme="dark"] .cs .resolved-note {
+  background:#144d3b;color:#c4ffdd;border:1px solid #327b60;
+}
+:root[data-cs-theme="dark"] .cs .modal {
+  background:#102945;border-color:#4c7494;color:#eaf5ff;
+  box-shadow:0 24px 56px #0007;
+}
+:root[data-cs-theme="dark"] .cs .modal h3 {color:#f3f9ff}
+:root[data-cs-theme="dark"] .cs .modal .lnk {color:#a5ddff}
+
+/* Eventos, inventario de dispositivos/sesiones y tablas genéricas. */
+:root[data-cs-theme="dark"] .cs .acts :is(input,select) {
+  background:#0d2944;color:#eef7ff;border:1px solid #497294;
+}
+:root[data-cs-theme="dark"] .cs .empty {
+  background:#122d48;border:1px dashed #416888;color:#bcd3ea;
+}
+:root[data-cs-theme="light"] .cs .empty {
+  background:#f8fbff;border:1px dashed #bdd7ee;color:#4b7198;
+}
+:root[data-cs-theme="dark"] .cs .demo {
+  background:#163b59;border-color:#397193;color:#d1e8fa;
+}
+:root[data-cs-theme] .cs .demo {border-radius:10px}
+:root[data-cs-theme="dark"] .cs .cfg-filter-note {
+  background:#163753;border-color:#416a8b;color:#d5e9fb;
+}
+
+/* Shared operation panels: Actions and Notifications keep active tabs. */
+:root[data-cs-theme="dark"] .cs .cs-ops :is(
+  .cs-ops-empty,.cs-ops-legend,.cs-ops-subtle,.cs-ops-section-head p,
+  .cs-ops-record-body small,.cs-ops-record-target,.cs-ops-stat small
+) {color:#bad3e9}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-search {
+  background:#102f4e;border-color:#416f94;color:#afdfff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-search input {
+  background:transparent;border:0;color:#edf7ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-notification-tools select {
+  background:#103251;border-color:#497497;color:#e8f7ff;
+  color-scheme:dark;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-tabs button.is-active {
+  background:#2478bd;border-color:#71b2e2;color:#fff;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-advisory {
+  background:#173e60;color:#d5ecff;border-color:#427297;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-alert {
+  background:#473422;border-color:#8b6542;color:#ffe3b5;
+}
+:root[data-cs-theme="dark"] .cs .cs-ops .cs-ops-alert p {color:#fbd5ac}
+
+/* Densidad y ergonomía: lectura en pantallas grandes y pequeñas. */
+@media(max-width:1050px) {
+  :root[data-cs-theme] .cs .inc {grid-template-columns:1fr}
+  :root[data-cs-theme] .cs .incident-detail {position:static}
+}
+@media(max-width:740px) {
+  :root[data-cs-theme] .cs .h {align-items:flex-start}
+  :root[data-cs-theme] .cs .h h1 {font-size:clamp(21px,5vw,27px)}
+  :root[data-cs-theme] .cs .tw th,
+  :root[data-cs-theme] .cs .tw td {padding:10px}
+  :root[data-cs-theme] .cs .incident-actions {flex-wrap:wrap}
+}
+@media(max-width:520px) {
+  :root[data-cs-theme] .cs .kv {grid-template-columns:1fr}
+  :root[data-cs-theme] .cs .acts {gap:8px}
+  :root[data-cs-theme] .cs .soc-operations {gap:11px}
+  :root[data-cs-theme] .cs .soc-hero {padding:14px}
+}
+@media(prefers-reduced-motion:reduce) {
+  :root[data-cs-theme] .cs :is(.btn,.ic,.nav,.cs-ops-tabs button,
+    .cs-ops-record,.cs-ops-protection) {transition:none}
+  :root[data-cs-theme] .cs :is(.btn,.ab):active {transform:none}
+}
