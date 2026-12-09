@@ -8,7 +8,7 @@ import json
 import re
 from typing import Any
 
-from app.services.intelligence.code_review import is_allowed
+from app.services.intelligence.code_review import is_allowed, PATTERNS
 from app.services.intelligence.project_context import build_project_context, safe_names
 from app.services.intelligence.safe_fix_examples import conditional_python_example, conditional_php_example
 from app.services.intelligence.multilang_fixes import (secure_reference_for, actionable_guidance, language_of)
@@ -44,6 +44,23 @@ def mask_line(line: str, path: str = "") -> tuple[str, bool]:
     return line[:MAX_LINE_CHARS], len(line) > MAX_LINE_CHARS
 
 
+def focused_preview_line(line: str, path: str, rule: str | None = None) -> tuple[str, bool]:
+    """Mantiene la coincidencia visible cuando el archivo compacta PHP/JS
+    en una línea enorme. Primero aplica la redacción conservadora completa.
+    """
+    display, masked = mask_line(line, path)
+    if display == "[POSIBLE DATO SENSIBLE OCULTO]" or len(line) <= MAX_LINE_CHARS:
+        return display, masked
+    pattern = next((item[3] for item in PATTERNS if item[0] == rule), None)
+    match = re.search(pattern, line, re.IGNORECASE) if pattern else None
+    if match is None:
+        return display, True
+    start = max(0, match.start() - 58)
+    end = min(len(line), start + MAX_LINE_CHARS - 2)
+    return (("…" if start else "") + line[start:end]
+            + ("…" if end < len(line) else "")), True
+
+
 def attach_code_previews(scan: dict, sources: list[dict]) -> dict:
     """Adjunta pequeñas ventanas de código solo para hallazgos efectivamente listados."""
     indexed = {
@@ -68,7 +85,10 @@ def attach_code_previews(scan: dict, sources: list[dict]) -> dict:
         redacted = False
         shown = []
         for line_num in range(start, end + 1):
-            display, masked = mask_line(lines[line_num - 1], path)
+            display, masked = focused_preview_line(
+                lines[line_num - 1], path,
+                finding.get("rule") if line_num == number else None
+            )
             redacted = redacted or masked
             shown.append({"number": line_num, "text": display, "highlight": line_num == number})
         previews.append({

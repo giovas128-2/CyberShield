@@ -347,6 +347,25 @@ class CodeRemediationTests(unittest.TestCase):
         self.assertIn("prepare($sql)", result["example_code"])
         self.assertEqual(result["mode"], "ollama_local_fix")
 
+    def test_long_minified_php_line_focuses_on_sql_hallazgo(self):
+        code = '$foo="' + ('x' * 360) + '"; $rows=$fetch("SELECT id FROM pedidos WHERE $where",$args);'
+        scan = scan_sources([{"path": "includes/analitica.php", "content": code}])
+        attach_code_previews(scan, [{"path": "includes/analitica.php", "content": code}])
+        preview = scan["code_previews"][0]
+        self.assertIn("SELECT", preview["lines"][0]["text"])
+        self.assertIn("$where", preview["lines"][0]["text"])
+        self.assertTrue(preview["redacted"])
+        self.assertLess(len(preview["lines"][0]["text"]), 240)
+
+    def test_long_line_with_password_stays_hidden(self):
+        line = "password='placeholder-secret-string-123456789'; " + ("x" * 420) + " eval(user)"
+        scan = scan_sources([{"path": "login.py", "content": line}])
+        attach_code_previews(scan, [{"path": "login.py", "content": line}])
+        self.assertEqual(
+            scan["code_previews"][0]["lines"][0]["text"],
+            "[POSIBLE DATO SENSIBLE OCULTO]",
+        )
+
     def test_reject_unknown_rule_and_path(self):
         for path, rule in [("../unsafe.py", "CS-CODE-01"), ("app.py", "CS-CODE-999")]:
             with self.assertRaises(ValueError):
