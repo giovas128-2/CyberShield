@@ -28,6 +28,9 @@ export function AppLayout({ user, onLogout }: { user: User; onLogout: () => void
 
   return (
     <div className="shell">
+      <button type="button" className="cs-skip-button" onClick={() => document.getElementById("cs-main")?.focus()}>
+        Ir al contenido principal
+      </button>
       <Sidebar
         openIncidents={abiertos}
         notifications={ctx.notifications.length}
@@ -38,7 +41,7 @@ export function AppLayout({ user, onLogout }: { user: User; onLogout: () => void
 
       <div className="shell-body">
         <header className="top">
-          <button className="menu-btn" onClick={() => setMenuOpen(true)} aria-label="Abrir menú"><Menu size={20} /></button>
+          <button type="button" className="menu-btn" onClick={() => setMenuOpen(true)} aria-controls="cs-sidebar" aria-expanded={menuOpen} aria-label="Abrir menú"><Menu size={20} /></button>
           <span className="crumb">CyberShield <span>›</span> <b>{current?.[1] ?? "Detalle"}</b></span>
           <span className="sp" />
           <OriginChip demo={ctx.demo} stale={ctx.stale} at={ctx.updatedAt} />
@@ -47,7 +50,7 @@ export function AppLayout({ user, onLogout }: { user: User; onLogout: () => void
           <div className="who" style={{ lineHeight: 1.2 }}>{user?.name}<div className="mu" style={{ fontSize: 11 }}>{currentUserDisplay().role}</div></div>
           <button className="lnk" style={{ color: "var(--mu)" }} onClick={onLogout}>Salir</button>
         </header>
-        <main className="main"><Outlet context={ctx} /></main>
+        <main id="cs-main" tabIndex={-1} className="main"><Outlet context={ctx} /></main>
       </div>
 
       {ctx.alertInc && (

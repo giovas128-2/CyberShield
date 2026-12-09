@@ -5,6 +5,7 @@ import { getPreferences } from "./preferences/cybershieldPreferences";
 import "./styles/styles.css";
 import "./styles/enterprise-light.css";
 import "./styles/ui-blue-themes.css";
+import "./styles/ui-blue-modules.css";
 
 // Evita un parpadeo del tema contrario al iniciar sesión.
 const prefs = getPreferences();

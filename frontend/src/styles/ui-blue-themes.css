@@ -436,3 +436,13 @@
  :root[data-cs-theme] .cs .shell .nav {transition:none}
  :root[data-cs-theme] .cs .cs-theme-toggle {transition:none}
 }
+
+/* Keyboard users: skip route navigation and jump directly into current view. */
+:root[data-cs-theme] .cs .cs-skip-button {
+  position:fixed;top:-100px;left:12px;z-index:100;
+  padding:10px 15px;border-radius:8px;
+  background:#176fc0;color:#fff;border:2px solid #a8dcff;
+  font:700 13px Inter,system-ui,sans-serif;cursor:pointer;
+}
+:root[data-cs-theme] .cs .cs-skip-button:focus-visible {top:12px}
+:root[data-cs-theme] .cs #cs-main:focus {outline:none}

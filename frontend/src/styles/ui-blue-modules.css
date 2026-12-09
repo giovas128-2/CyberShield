@@ -1,0 +1,180 @@
+/*
+ * Acabado modular UI/UX · CyberShield Dark
+ * Solo presentación: conserva las alertas verdes/ámbar/rojas,
+ * el flujo de archivos, la trazabilidad de eventos y los controles originales.
+ */
+/* Project explorer and metadata (ZIP/GitHub analysis). */
+:root[data-cs-theme="dark"] .cs .cs-project-map-metrics>div,
+:root[data-cs-theme="dark"] .cs .cs-project-map-symbols>div {
+  background:#173957;border:1px solid #365b7e;color:#e6f2ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-project-map-metrics>div strong,
+:root[data-cs-theme="dark"] .cs .cs-project-map-symbols strong {color:#f1f8ff}
+:root[data-cs-theme="dark"] .cs .cs-project-map-metrics>div span,
+:root[data-cs-theme="dark"] .cs .cs-project-map-symbols small {color:#bdd3e9}
+:root[data-cs-theme="dark"] .cs .cs-project-map-languages>span {
+  background:#19456b;color:#cceaff;border-color:#3e729c;
+}
+:root[data-cs-theme="dark"] .cs .cs-project-map-body {
+  background:#0f2a46;border-color:#365b7e;
+}
+:root[data-cs-theme="dark"] .cs .cs-project-map-browser {
+  background:#112d4a;border-right-color:#365b7e;
+}
+:root[data-cs-theme="dark"] .cs .cs-project-map-browser label,
+:root[data-cs-theme="dark"] .cs .cs-project-map-detail,
+:root[data-cs-theme="dark"] .cs .cs-project-map-detail h3 {
+  color:#e7f4ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-project-map-browser input {
+  color:#e9f5ff;background:#0c2540;border-color:#426f96;
+}
+:root[data-cs-theme="dark"] .cs .cs-project-map-list button {
+  color:#deefff;
+}
+:root[data-cs-theme="dark"] .cs .cs-project-map-list :is(button:hover,button.is-selected) {
+  background:#19486f;border-color:#598fbb;
+}
+:root[data-cs-theme="dark"] .cs .cs-project-map-list small,
+:root[data-cs-theme="dark"] .cs .cs-project-map-detail p,
+:root[data-cs-theme="dark"] .cs .cs-project-map-detail-head small {color:#bcd4ea}
+:root[data-cs-theme="dark"] .cs .cs-project-map-parser {border-bottom-color:#345c7d}
+:root[data-cs-theme="dark"] .cs .cs-project-map-disclaimer {
+  background:#132f4b;color:#b9d5eb;
+}
+:root[data-cs-theme="dark"] .cs .cs-project-map-clear {
+  background:#184061;color:#d9f1ff;border-color:#4f7da1;
+}
+/* Project report, plan, recommendations and optional AI interpretation. */
+:root[data-cs-theme="dark"] .cs .cs-audit :is(
+  .cs-project-context,.cs-project-profile-description,.cs-project-profile-observed,
+  .cs-project-advice,.cs-project-comparison,.cs-project-plan,.cs-project-ollama
+) {
+  background:#112f4c;border-color:#3b6587;color:#e8f3ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit :is(
+  .cs-project-context-heading h3,.cs-project-profile-description h3,
+  .cs-project-report-subtitle h3,.cs-project-advice-heading h4,
+  .cs-project-comparison-header h3,.cs-project-plan-heading h3,
+  .cs-project-ollama-heading h3
+) {color:#f0f8ff}
+:root[data-cs-theme="dark"] .cs .cs-audit :is(
+  .cs-project-context-heading p,.cs-project-profile-description p,
+  .cs-project-report-subtitle p,.cs-project-advice>p,
+  .cs-project-comparison-header p,.cs-project-plan-heading p,
+  .cs-project-ollama-heading p,.cs-project-plan-lede
+) {color:#c0d6eb}
+:root[data-cs-theme="dark"] .cs .cs-audit :is(
+  .cs-project-context-checks,.cs-project-declared,.cs-project-comparison-item,
+  .cs-project-comparison-control,.cs-project-plan-task,.cs-project-plan-metrics>div,
+  .cs-project-comparison-numbers>div,.cs-project-advice-action,
+  .cs-project-advice-verify,.cs-project-evidence
+) {
+  background:#193d5d;border-color:#3f6b8e;color:#e4f1ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit :is(
+  .cs-project-context-checks>strong,.cs-project-context-checks label,
+  .cs-project-context-field label,.cs-project-plan-task-label>strong,
+  .cs-project-comparison-item-title strong,.cs-project-comparison-control-title strong,
+  .cs-project-advice-action strong,.cs-project-advice-verify strong,
+  .cs-project-evidence strong,.cs-project-plan-metrics strong
+) {color:#e3f3ff}
+:root[data-cs-theme="dark"] .cs .cs-audit :is(
+  .cs-project-advice-action p,.cs-project-advice-verify p,
+  .cs-project-plan-task-detail p,.cs-project-comparison-control p,
+  .cs-project-comparison-control small,.cs-project-plan-metrics span
+) {color:#b9d5ec}
+:root[data-cs-theme="dark"] .cs .cs-audit :is(
+  .cs-project-context-field input,.cs-project-context-field textarea,
+  .cs-project-context-field select
+) {
+  color:#edf7ff;background:#0c2540;border-color:#476f91;
+}
+/* Findings: semantic severity badges remain unchanged. */
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-finding {
+  background:#112e4b;border-color:#355d80;color:#e8f3ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-finding-head h3 {color:#f0f7ff}
+:root[data-cs-theme="dark"] .cs .cs-audit :is(
+  .cs-audit-finding-head p,.cs-audit-finding-note,.cs-audit-muted
+) {color:#b7d0e9}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-recommendation {
+  background:#113c35;border-color:#2d765c;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-recommendation strong {color:#9cf3cf}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-recommendation p {color:#d1f4e5}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-engine {
+  background:#173d5c;color:#d2e8fd;border-color:#3d678c;
+}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-engine p {color:#c0d9ee}
+:root[data-cs-theme="dark"] .cs .cs-audit .cs-audit-rules-list>div {
+  border-color:#355a78;color:#d2e8fa;
+}
+/* Code Fix: preserve red/green diff and confidence labels. */
+:root[data-cs-theme="dark"] .cs .cs-codefix-results :is(p,li) {color:#c5dcee}
+:root[data-cs-theme="dark"] .cs .cs-codefix-results h5 {color:#c6e6ff}
+:root[data-cs-theme="dark"] .cs .cs-codefix-syntax.parsed {
+  background:#123c34;border-color:#367660;color:#b3f3d7;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-syntax.syntax_issue,
+:root[data-cs-theme="dark"] .cs .cs-codefix-syntax.redacted {
+  background:#4a3227;border-color:#916040;color:#ffdeb8;
+}
+:root[data-cs-theme="dark"] .cs .cs-codefix-warning,
+:root[data-cs-theme="dark"] .cs .cs-codefix-notice {
+  background:#4a3825;color:#ffe6ba;border-color:#8b693c;
+}
+/* Catalog specialized panels keep bright top banner but gain dark lower surfaces. */
+:root[data-cs-theme="dark"] .cs .cs-catalog :is(
+  .cs-threat,.cs-threat-tools,.cs-threat-note,.cs-official,
+  .cs-official-disclaimer,.cs-official-counters>div,
+  .cs-official-section-title,.cs-official-control,.cs-official-source
+) {
+  background:#112f4d;border-color:#375f80;color:#dfedff;
+}
+:root[data-cs-theme="dark"] .cs .cs-catalog :is(
+  .cs-threat-description,.cs-threat-metadata,.cs-official-source small,
+  .cs-official-source-count,.cs-official-counters span
+) {color:#c2d8ed}
+:root[data-cs-theme="dark"] .cs .cs-catalog .cs-threat-search {
+  background:#0b2945;border-color:#47779f;color:#edf7ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-catalog .cs-threat-search input {
+  background:transparent;color:#edf7ff;
+}
+:root[data-cs-theme="dark"] .cs .cs-catalog .cs-threat-filters button:not(.is-active) {
+  background:#183e61;color:#d1e8ff;border-color:#3c6c95;
+}
+:root[data-cs-theme="dark"] .cs .cs-catalog .cs-threat-pagination button {
+  background:#183f63;color:#d4eaff;border-color:#3b719d;
+}
+/* Configuration without losing appearance, density or notification controls. */
+:root[data-cs-theme="dark"] .cs .cfg-field select,
+:root[data-cs-theme="dark"] .cs .cfg-readonly {
+  background:#102f4d;border-color:#426d8e;color:#edf7ff;
+}
+:root[data-cs-theme="dark"] .cs .cfg-field small,
+:root[data-cs-theme="dark"] .cs .cfg-footer-note,
+:root[data-cs-theme="dark"] .cs .cfg-integration-note {color:#bdd4e9}
+:root[data-cs-theme="dark"] .cs .cfg-switch-row {
+  border-color:#294b68;
+}
+/* Use automatic truncation only on status labels, never hide incident details. */
+:root[data-cs-theme] .cs .cs-project-map-list button,
+:root[data-cs-theme] .cs .cs-project-plan-task,
+:root[data-cs-theme] .cs .cs-audit-finding {min-width:0}
+:root[data-cs-theme] .cs .cs-project-map-list strong,
+:root[data-cs-theme] .cs .cs-project-plan-task-label,
+:root[data-cs-theme] .cs .cs-audit-finding-head h3 {overflow-wrap:anywhere}
+@media(max-width:780px) {
+ :root[data-cs-theme] .cs .cs-project-map-body {grid-template-columns:1fr}
+ :root[data-cs-theme] .cs .cs-project-map-browser {
+   border-right:0;border-bottom:1px solid var(--cs-ui-border);
+ }
+ :root[data-cs-theme] .cs .cs-project-map-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px) {
+ :root[data-cs-theme] .cs .cs-project-map-metrics {grid-template-columns:1fr 1fr}
+ :root[data-cs-theme] .cs .cs-audit .cs-audit-source-options {grid-template-columns:1fr}
+ :root[data-cs-theme] .cs .cs-audit .cs-audit-kpis {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
