@@ -1,0 +1,282 @@
+/*
+ * CyberShield UI/UX final · módulos restantes
+ * Solo estilos. Conserva indicadores de severidad y estados operativos.
+ */
+
+/* Configuración: jerarquía, tarjetas, controles, guardado persistente */
+:root[data-cs-theme] .cs .cfg-page {gap:18px}
+:root[data-cs-theme] .cs .cfg-columns {gap:16px}
+:root[data-cs-theme] .cs .cfg-column {gap:16px}
+:root[data-cs-theme] .cs .cfg-card {
+  border-radius:15px;
+  box-shadow:var(--ui-shadow);
+}
+:root[data-cs-theme] .cs .cfg-card h2 {
+  font-weight:800;letter-spacing:-.025em;
+}
+:root[data-cs-theme] .cs .cfg-switch-row {
+  min-height:46px;
+}
+:root[data-cs-theme] .cs .cfg-switch-copy strong {font-weight:700}
+:root[data-cs-theme] .cs .cfg-switch-copy small {line-height:1.6}
+:root[data-cs-theme] .cs .cfg-savebar {
+  border-radius:12px;backdrop-filter:blur(9px);
+}
+:root[data-cs-theme="light"] .cs .cfg-savebar {
+  background:#ffffffee;border-color:#d5e5f5;
+}
+:root[data-cs-theme="dark"] .cs .cfg-savebar {
+  background:#112e49f5;border:1px solid #3d6686;color:#eaf6ff;
+}
+:root[data-cs-theme="dark"] .cs .cfg-field :is(select,.cfg-readonly) {
+  color:#edf7ff;background:#0d2946;border-color:#4b789b;color-scheme:dark;
+}
+:root[data-cs-theme="dark"] .cs .cfg-switch {
+  background:#4d6781;
+}
+:root[data-cs-theme="dark"] .cs .cfg-switch-row input:checked + .cfg-switch {
+  background:#237dc0;
+}
+:root[data-cs-theme="dark"] .cs .cfg-info {
+  background:#173a56;border-color:#3a7595;border-left-color:#85caff;
+}
+:root[data-cs-theme="dark"] .cs .cfg-info :is(strong,p) {
+  color:#d7edff;
+}
+:root[data-cs-theme="dark"] .cs .cfg-integration-note,
+:root[data-cs-theme="dark"] .cs .cfg-footer-note,
+:root[data-cs-theme="dark"] .cs .cfg-field small,
+:root[data-cs-theme="dark"] .cs .cfg-switch-copy small {color:#bed4e9}
+:root[data-cs-theme="dark"] .cs .cfg-card :is(
+  .cfg-title,.cfg-field>span:first-child,.cfg-switch-copy strong
+) {color:#e9f5ff}
+:root[data-cs-theme="dark"] .cs .cfg-severity {color:#d6ebff}
+:root[data-cs-theme="dark"] .cs .cfg-filter-note {
+  background:#173a56;border-color:#39688a;color:#d9ecff;
+}
+
+/* Bandeja de propuestas MITRE: misma apariencia de cards y filtros. */
+:root[data-cs-theme] .cs .cs-proposals-page {
+  min-width:0;display:grid;gap:13px;align-content:start;
+}
+:root[data-cs-theme] .cs .cs-proposals-page .h {margin-bottom:0}
+:root[data-cs-theme] .cs .cs-proposals-page .card {
+  border-radius:14px;
+}
+:root[data-cs-theme] .cs .cs-proposals-page .card .card {
+  box-shadow:none;border-left:3px solid var(--ui-accent);
+  transition:background-color .14s ease,border-color .14s ease;
+}
+:root[data-cs-theme="light"] .cs .cs-proposals-page .card .card {
+  background:#f7fbff;border-color:#c8def3;border-left-color:#176fc0;
+}
+:root[data-cs-theme="dark"] .cs .cs-proposals-page .card .card {
+  background:#183957;border-color:#3e698c;border-left-color:#85caff;
+}
+:root[data-cs-theme="dark"] .cs .cs-proposals-page select,
+:root[data-cs-theme="dark"] .cs .cs-proposals-page textarea {
+  color:#edf7ff;background:#0e2945;
+  border:1px solid #4d7797;color-scheme:dark;
+}
+:root[data-cs-theme] .cs .cs-proposals-page textarea {
+  line-height:1.6;min-height:110px;border-radius:10px;
+}
+:root[data-cs-theme="dark"] .cs .cs-proposals-page .mu {
+  color:#bcd3e8;
+}
+:root[data-cs-theme] .cs .cs-proposals-page .btn {
+  font-weight:750;
+}
+:root[data-cs-theme] .cs .cs-proposals-page [role="alert"] {
+  line-height:1.5;
+}
+
+/* Laboratorio: bloques de simulación azules, pero sin confundir severidades. */
+:root[data-cs-theme] .cs .labb {
+  border-radius:12px;box-shadow:inset 3px 0 0 var(--ui-accent);
+}
+:root[data-cs-theme="light"] .cs .labb {
+  background:#eaf5ff;border-color:#c4def7;color:#155a98;
+}
+:root[data-cs-theme="dark"] .cs .labb {
+  background:#153b5b;border-color:#3f739c;color:#c5e9ff;
+}
+:root[data-cs-theme] .cs .pgrid {gap:14px}
+:root[data-cs-theme] .cs .pcard {border-radius:14px}
+:root[data-cs-theme="dark"] .cs .pcard {
+  background:#102945;border-color:#365f82;
+}
+:root[data-cs-theme="dark"] .cs .pcard h3 {color:#f0f8ff}
+:root[data-cs-theme="dark"] .cs .pcard :is(.mu,.protection-description,.pmeta) {
+  color:#c3d9ed;
+}
+:root[data-cs-theme="dark"] .cs .lab-result {
+  background:#123b32;border-color:#37836b;color:#a8f5d7;
+}
+:root[data-cs-theme="dark"] .cs .lab-result small {color:#c1eadb}
+:root[data-cs-theme] .cs .lab-run {
+  min-height:40px;
+}
+:root[data-cs-theme="dark"] .cs .demo-flow {
+  background:#142f4e;border-color:#3b6588;color:#cfebff;
+}
+
+/* Evidencia técnica e investigación: consola oscura incluso cuando otros
+   paneles son claros, preservando señales reales de éxito y fracaso. */
+:root[data-cs-theme="dark"] .cs .evidence-real-page {
+  color:#e7f2ff;min-width:0;
+}
+:root[data-cs-theme="dark"] .cs .evidence-top-row h1 {color:#f1f8ff}
+:root[data-cs-theme="dark"] .cs :is(
+  .evidence-subtitle,.evidence-breadcrumb
+) {color:#b5cee5}
+:root[data-cs-theme="dark"] .cs .evidence-back-button {
+  background:#153b5b;border-color:#417599;color:#b9e3ff;
+}
+:root[data-cs-theme="dark"] .cs .evidence-back-button:hover {
+  background:#205070;border-color:#85caff;
+}
+:root[data-cs-theme="dark"] .cs .evidence-screen {
+  background:linear-gradient(165deg,#102945,#0a2037);
+  border-color:#345f82;box-shadow:var(--ui-shadow);
+}
+:root[data-cs-theme="dark"] .cs .evidence-screen-header h2 {
+  color:#eaf5ff;
+}
+:root[data-cs-theme="dark"] .cs .evidence-screen-header p {
+  color:#b9d2e8;
+}
+:root[data-cs-theme="dark"] .cs .evidence-screen-icon {
+  background:#1b486b;border-color:#487da4;color:#a3ddff;
+}
+:root[data-cs-theme="dark"] .cs .evidence-summary-grid {
+  background:#153650;border:1px solid #365d7c;
+}
+:root[data-cs-theme="dark"] .cs .evidence-summary-grid>div {
+  border-color:#40627f;
+}
+:root[data-cs-theme="dark"] .cs .evidence-summary-grid small,
+:root[data-cs-theme="dark"] .cs .evidence-summary-grid span {
+  color:#bbd4e9;font-size:10px;
+}
+:root[data-cs-theme="dark"] .cs .evidence-summary-grid strong {
+  color:#eaf6ff;
+}
+:root[data-cs-theme="dark"] .cs :is(
+  .evidence-console-card,.evidence-timeline-card,.evidence-tools-card
+) {
+  background:#0e2a45;border:1px solid #365e80;
+}
+:root[data-cs-theme="dark"] .cs .evidence-section-title strong {
+  color:#e4f3ff;
+}
+:root[data-cs-theme="dark"] .cs .evidence-section-title span {
+  color:#b7d0e6;
+}
+:root[data-cs-theme="dark"] .cs .evidence-console,
+:root[data-cs-theme="dark"] .cs .evidence-command-console {
+  background:#071522;border-color:#3c6486;color:#d8eafa;
+}
+:root[data-cs-theme="dark"] .cs .evidence-command-console {
+  border-color:#9a4c63;
+}
+:root[data-cs-theme="dark"] .cs .evidence-timeline-step strong {
+  color:#e4f3ff;
+}
+:root[data-cs-theme="dark"] .cs .evidence-timeline-step span {
+  color:#b0cee7;
+}
+:root[data-cs-theme="dark"] .cs .evidence-reason-card {
+  background:#123956;border-color:#427a9b;
+}
+:root[data-cs-theme="dark"] .cs .evidence-reason-card h3 {
+  color:#a9e5ff;
+}
+:root[data-cs-theme="dark"] .cs .evidence-reason-card p {
+  color:#c5dff0;
+}
+:root[data-cs-theme="dark"] .cs .evidence-tools-grid>div {
+  background:#163755;border-color:#3e6688;
+}
+:root[data-cs-theme="dark"] .cs .evidence-tools-grid strong {
+  color:#edf7ff;
+}
+:root[data-cs-theme="dark"] .cs .evidence-tools-grid span,
+:root[data-cs-theme="dark"] .cs .evidence-result-grid small {
+  color:#bdd5e9;font-size:10px;
+}
+:root[data-cs-theme="dark"] .cs .evidence-result-success {
+  background:#11382d;border-color:#2d8662;
+}
+:root[data-cs-theme="dark"] .cs .evidence-result-failure {
+  background:#40232f;border-color:#965065;
+}
+:root[data-cs-theme="dark"] .cs .evidence-result-grid strong {
+  color:#edf7ff;font-size:11px;
+}
+:root[data-cs-theme="dark"] .cs .evidence-result-success h3 {
+  color:#89ecc1;
+}
+:root[data-cs-theme="dark"] .cs .evidence-result-failure h3 {
+  color:#ffabbb;
+}
+:root[data-cs-theme="dark"] .cs .evidence-live:not(.evidence-red):not(.evidence-green) {
+  color:#b0e5ff;background:#17466a;border-color:#4a85ae;
+}
+
+/* Autenticación: mismo azul CyberShield, sin modificar formularios. */
+:root[data-cs-theme="light"] .cs > .auth .auth-r {
+  background:linear-gradient(130deg,#fff,#f3f8ff);
+}
+:root[data-cs-theme="dark"] .cs > .auth .auth-r {
+  background:linear-gradient(140deg,#102b49,#081b31);
+  color:#e5f4ff;
+}
+:root[data-cs-theme="dark"] .cs > .auth .auth-r .form h2 {
+  color:#edf7ff;
+}
+:root[data-cs-theme="dark"] .cs > .auth .auth-r .form .inp {
+  background:#0d2945;border-color:#416d90;color:#edf7ff;
+}
+:root[data-cs-theme="dark"] .cs > .auth .auth-r .form input::placeholder {
+  color:#bdd5e9;
+}
+:root[data-cs-theme="dark"] .cs > .auth .auth-r .chip {
+  background:#174365;border-color:#467b9c;color:#c7eaff;
+}
+:root[data-cs-theme="dark"] .cs > .auth .auth-r .mu {
+  color:#bfd5ec;
+}
+:root[data-cs-theme="dark"] .cs > .auth .auth-r .note {
+  background:#153853;color:#d2ebff;border-color:#3b6a8c;
+}
+:root[data-cs-theme="dark"] .cs > .auth .auth-r .errbox {
+  background:#4a2634;color:#ffd1dc;border-color:#91556a;
+}
+
+/* Responsive basado en ancho de ventana, sin ocultar acciones funcionales. */
+@media(max-width:1080px) {
+  :root[data-cs-theme] .cs .cfg-columns {grid-template-columns:1fr}
+  :root[data-cs-theme] .cs .evidence-two-panels {grid-template-columns:1fr}
+}
+@media(max-width:740px) {
+  :root[data-cs-theme] .cs .cfg-card {padding:17px}
+  :root[data-cs-theme] .cs .cfg-savebar {position:static}
+  :root[data-cs-theme] .cs .pgrid {grid-template-columns:1fr}
+  :root[data-cs-theme] .cs .evidence-result-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  :root[data-cs-theme] .cs .evidence-tools-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media(max-width:500px) {
+  :root[data-cs-theme] .cs .cs-proposals-page .card {
+    padding:14px !important;
+  }
+  :root[data-cs-theme] .cs .evidence-summary-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  :root[data-cs-theme] .cs .evidence-live {white-space:normal}
+  :root[data-cs-theme] .cs .evidence-screen-header {grid-template-columns:auto 1fr}
+}

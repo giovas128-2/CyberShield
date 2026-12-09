@@ -137,7 +137,7 @@ export default function ProtectionProposalsPage() {
   }
 
   return (
-    <div>
+    <div className="cs-proposals-page">
       <header className="h">
         <div>
           <h1>Propuestas de protección</h1>

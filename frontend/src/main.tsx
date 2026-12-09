@@ -7,6 +7,8 @@ import "./styles/enterprise-light.css";
 import "./styles/ui-blue-themes.css";
 import "./styles/ui-blue-modules.css";
 import "./styles/ui-blue-contrast-fixes.css";
+import "./styles/ui-blue-design-system.css";
+import "./styles/ui-blue-complete-modules.css";
 
 // Evita un parpadeo del tema contrario al iniciar sesión.
 const prefs = getPreferences();
