@@ -44,7 +44,7 @@ class CodeRemediationTests(unittest.TestCase):
         model.assert_not_called()
 
     @patch("app.services.intelligence.code_remediation._call_local")
-    @patch("app.services.intelligence.code_remediation._model", return_value="qwen3:1.7b")
+    @patch("app.services.intelligence.code_remediation._code_model", return_value="qwen3:1.7b")
     @patch("app.services.intelligence.code_remediation.local_ai_status", return_value={"available": True})
     @patch("app.services.intelligence.code_remediation._enabled", return_value=True)
     def test_local_fix_is_a_non_applied_draft(self, _enabled, _status, _model, call):
@@ -75,7 +75,7 @@ class CodeRemediationTests(unittest.TestCase):
         }
         with patch("app.services.intelligence.code_remediation._enabled", return_value=True), \
              patch("app.services.intelligence.code_remediation.local_ai_status", return_value={"available": True}), \
-             patch("app.services.intelligence.code_remediation._model", return_value="qwen3:1.7b"), \
+             patch("app.services.intelligence.code_remediation._code_model", return_value="qwen3:1.7b"), \
              patch("app.services.intelligence.code_remediation._call_local", return_value={"response": "{}"}) as model:
             result = suggest_local_remediation(payload)
         self.assertNotIn("dummysecretABCDEFG", model.call_args.kwargs["body"]["prompt"])
@@ -184,7 +184,7 @@ class CodeRemediationTests(unittest.TestCase):
                    "excerpt": "eval(text)"}
         with patch("app.services.intelligence.code_remediation._enabled", return_value=True), \
              patch("app.services.intelligence.code_remediation.local_ai_status", return_value={"available": True}), \
-             patch("app.services.intelligence.code_remediation._model", return_value="qwen3:1.7b"), \
+             patch("app.services.intelligence.code_remediation._code_model", return_value="qwen3:1.7b"), \
              patch("app.services.intelligence.code_remediation._call_local",
                    return_value={"response": json.dumps({"replacement_code": "def ("})}):
             result = suggest_local_remediation(request)
@@ -217,7 +217,7 @@ class CodeRemediationTests(unittest.TestCase):
         with patch("app.services.intelligence.code_remediation._enabled", return_value=True), \
              patch("app.services.intelligence.code_remediation.local_ai_status",
                    return_value={"available": True}), \
-             patch("app.services.intelligence.code_remediation._model",
+             patch("app.services.intelligence.code_remediation._code_model",
                    return_value="qwen3:1.7b"), \
              patch("app.services.intelligence.code_remediation._call_local",
                    return_value={"response": "{}"}) as mocked:
@@ -300,7 +300,7 @@ class CodeRemediationTests(unittest.TestCase):
         with patch("app.services.intelligence.code_remediation._enabled", return_value=True), \
              patch("app.services.intelligence.code_remediation.local_ai_status",
                    return_value={"available": True}), \
-             patch("app.services.intelligence.code_remediation._model",
+             patch("app.services.intelligence.code_remediation._code_model",
                    return_value="qwen3:1.7b"), \
              patch("app.services.intelligence.code_remediation._call_local",
                    return_value={"response": json.dumps({
@@ -337,7 +337,7 @@ class CodeRemediationTests(unittest.TestCase):
         }
         with patch("app.services.intelligence.code_remediation._enabled", return_value=True), \
              patch("app.services.intelligence.code_remediation.local_ai_status", return_value={"available": True}), \
-             patch("app.services.intelligence.code_remediation._model", return_value="qwen3:1.7b"), \
+             patch("app.services.intelligence.code_remediation._code_model", return_value="qwen3:1.7b"), \
              patch("app.services.intelligence.code_remediation._call_local", return_value={
                  "response": '{"replacement_code": "", "steps": []}'
              }):
@@ -366,6 +366,18 @@ class CodeRemediationTests(unittest.TestCase):
             "[POSIBLE DATO SENSIBLE OCULTO]",
         )
 
+    def test_local_code_model_can_be_selected_independently(self):
+        from app.services.intelligence.local_ollama import _code_model, LocalAIUnavailable
+        import os
+        with patch.dict(os.environ, {
+            "CYBERSHIELD_LOCAL_AI_MODEL": "qwen3:1.7b",
+            "CYBERSHIELD_LOCAL_AI_CODE_MODEL": "qwen2.5-coder:3b",
+        }):
+            self.assertEqual(_code_model(), "qwen2.5-coder:3b")
+        with patch.dict(os.environ, {"CYBERSHIELD_LOCAL_AI_CODE_MODEL": "remote-model"}):
+            with self.assertRaises(LocalAIUnavailable):
+                _code_model()
+
     def test_reject_unknown_rule_and_path(self):
         for path, rule in [("../unsafe.py", "CS-CODE-01"), ("app.py", "CS-CODE-999")]:
             with self.assertRaises(ValueError):
@@ -376,7 +388,7 @@ class CodeRemediationTests(unittest.TestCase):
     def test_invalid_model_json_falls_back(self):
         with patch("app.services.intelligence.code_remediation._enabled", return_value=True), \
              patch("app.services.intelligence.code_remediation.local_ai_status", return_value={"available": True}), \
-             patch("app.services.intelligence.code_remediation._model", return_value="qwen3:1.7b"), \
+             patch("app.services.intelligence.code_remediation._code_model", return_value="qwen3:1.7b"), \
              patch("app.services.intelligence.code_remediation._call_local", return_value={"response": "unstructured"}):
             result = suggest_local_remediation({
                 "file": "app.py", "line": 1, "rule": "CS-CODE-01", "excerpt": "exec(user)",
