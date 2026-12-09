@@ -156,7 +156,9 @@ def suggest_local_remediation(request: dict) -> dict:
     example = conditional_python_example(from_path, rule, sample, input_format)
     if example is None:
         example = conditional_php_example(from_path, rule, sample)
-    if example is None:
+    # Para eval() Python, sin formato verificado o sin función simple, no
+    # ofrecer un JSON parser como reemplazo implícito del comportamiento.
+    if example is None and not (rule == 'CS-CODE-01' and from_path.lower().endswith('.py')):
         example = secure_reference_for(from_path, rule)
     guidance = actionable_guidance(rule, language_of(from_path))
     # Una coincidencia de SQL dinámico en PHP no demuestra entrada maliciosa.
