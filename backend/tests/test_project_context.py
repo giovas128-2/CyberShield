@@ -46,6 +46,19 @@ class ProjectContextTests(unittest.TestCase):
         ctx = build_project_context([{"path": "package.json", "content": content}])
         self.assertEqual(len(ctx["dependencies"]), 24)
 
+    def test_imports_php_java_ruby_go_are_metadata_only(self):
+        examples = [
+            ("app.php", "<?php\nuse Acme\\Security\\Guard;\n", "Acme.Security.Guard"),
+            ("app.java", "import java.util.List;\n", "java.util.List"),
+            ("app.rb", "require 'active_record'\n", "active_record"),
+            ("app.go", "import (\n  \"net/http\"\n  \"os\"\n)\n", "net/http"),
+        ]
+        for path, content, expected in examples:
+            with self.subTest(path=path):
+                data = build_project_context([{"path": path, "content": content}])
+                self.assertIn(expected, data["files"][0]["imports"])
+                self.assertNotIn("PRIVATE_PASSWORD", json.dumps(data))
+
     def test_no_package_no_declared_dependencies(self):
         ctx = build_project_context([{"path": "app.py", "content": "import requests"}])
         self.assertEqual(ctx["dependencies"], [])

@@ -50,6 +50,40 @@ def file_imports(path: str, content: str) -> list[str]:
             match = JS_IMPORT.match(line)
             if match:
                 names.append(match.group(1))
+    elif suffix in (".php", ".java", ".rb", ".go"):
+        # Importación heurística: detecta solo identificadores literales;
+        # no carga archivos ni evalúa includes, requires o valores externos.
+        for line in content.splitlines()[:500]:
+            if len(line) > 500 or line.lstrip().startswith(("//", "#", "*")):
+                continue
+            literal = None
+            if suffix == ".php":
+                match = re.match(r"^\s*use\s+([A-Za-z_\\][A-Za-z_0-9\\]*)\s*;", line)
+                if match:
+                    literal = match.group(1).replace("\\", ".")
+                else:
+                    match = re.match(
+                        r"""^\s*(?:include|include_once|require|require_once)\s*\(?\s*['"]([^'"]{1,90})['"]""",
+                        line
+                    )
+                    if match:
+                        literal = match.group(1)
+            elif suffix == ".java":
+                match = re.match(
+                    r"^\s*import\s+(?:static\s+)?([A-Za-z_][A-Za-z_0-9.]*)\s*;", line
+                )
+                if match:
+                    literal = match.group(1)
+            elif suffix == ".rb":
+                match = re.match(r"""^\s*require(?:_relative)?\s*['"]([^'"]{1,90})['"]""", line)
+                if match:
+                    literal = match.group(1)
+            else:
+                match = re.match(r'^\s*(?:import\s+)?["]([A-Za-z0-9_./+-]{1,90})["]', line)
+                if match:
+                    literal = match.group(1)
+            if literal:
+                names.append(literal)
     return safe_names(names)
 
 
@@ -119,7 +153,8 @@ def build_project_context(sources: list[dict], project_map: dict | None = None) 
         "technologies": technologies, "dependencies": dependencies,
         "files": files,
         "note": (
-            "Contexto estático y parcial de los archivos admitidos: imports, "
+            "Contexto estático y parcial de los archivos admitidos: imports "
+            "(heurísticos en PHP/Java/Ruby/Go), 
             "símbolos y nombres de dependencias declaradas en package.json. "
             "Los archivos cercanos solo comparten carpeta. No se conocen llamadas "
             "reales, versiones instaladas ni flujos de datos; no se envían "
