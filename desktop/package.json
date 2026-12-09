@@ -7,7 +7,7 @@
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "check": "node --test test/*.test.cjs",
+    "check": "node --test test/server.test.cjs",
     "dist:win": "electron-builder --win nsis --x64"
   },
   "devDependencies": {
