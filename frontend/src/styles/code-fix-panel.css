@@ -71,3 +71,7 @@
 .cs-codefix-project-context-body strong { font-size:11px; color:#215f96; }
 .cs-codefix-project-context-body p { margin:6px 0 0; font-size:11px; color:#4c6c88; overflow-wrap:anywhere; line-height:1.55; }
 .cs-codefix-project-context-body small { font-size:10px; color:#6e87a1; line-height:1.5; }
+
+.cs-codefix-no-patch {max-width:100%; text-align:left; line-height:1.55;}
+.cs-codefix-no-patch strong {font-size:12px; color:#225d88;}
+.cs-codefix-no-patch p {font-size:11px; color:#5d7894; margin:8px 0 0; overflow-wrap:anywhere;}

@@ -271,6 +271,46 @@ class CodeRemediationTests(unittest.TestCase):
             result = suggest_local_remediation(payload)
         self.assertIsNone(result["example_code"])
 
+    def test_php_ambiguous_sql_gives_specific_review_not_fabricated_patch(self):
+        payload = {
+            "file": "MotoShop_Alwaysdata/includes/analitica.php",
+            "line": 32, "rule": "CS-CODE-03",
+            "excerpt": (
+                '$where = implode(" AND ", $filters);\n'
+                '$rows = $fetch("SELECT id FROM productos WHERE $where", $args);'
+            ),
+        }
+        with patch("app.services.intelligence.code_remediation._enabled", return_value=False):
+            result = suggest_local_remediation(payload)
+        self.assertIsNone(result["replacement_code"])
+        self.assertIsNone(result["example_code"])
+        self.assertIn("PDO->prepare()", result["no_code_reason"])
+        self.assertIn("$where", result["no_code_reason"])
+        self.assertGreaterEqual(len(result["steps"]), 3)
+        self.assertFalse(result["automatic_application"])
+
+    def test_php_sql_with_ollama_abstaining_still_explains_missing_patch(self):
+        payload = {
+            "file": "includes/analitica.php",
+            "line": 35, "rule": "CS-CODE-03",
+            "excerpt": '$logs = $fetch("SELECT id FROM logs WHERE $logWhere", $args);',
+        }
+        with patch("app.services.intelligence.code_remediation._enabled", return_value=True), \
+             patch("app.services.intelligence.code_remediation.local_ai_status",
+                   return_value={"available": True}), \
+             patch("app.services.intelligence.code_remediation._model",
+                   return_value="qwen3:1.7b"), \
+             patch("app.services.intelligence.code_remediation._call_local",
+                   return_value={"response": json.dumps({
+                       "replacement_code": "",
+                       "diagnosis": "Falta contexto del origen de los filtros.",
+                       "steps": ["Revisar los filtros dinámicos."],
+                   })}):
+            result = suggest_local_remediation(payload)
+        self.assertIsNone(result["replacement_code"])
+        self.assertIn("construcción dinámica", result["no_code_reason"])
+        self.assertEqual(result["mode"], "ollama_local_fix")
+
     def test_reject_unknown_rule_and_path(self):
         for path, rule in [("../unsafe.py", "CS-CODE-01"), ("app.py", "CS-CODE-999")]:
             with self.assertRaises(ValueError):

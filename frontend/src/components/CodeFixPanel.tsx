@@ -34,6 +34,7 @@ type FixProposal = {
   replacement_code: string | null;
   example_code?: string | null;
   example_condition?: string | null;
+  no_code_reason?: string;
   syntax_check?: {
     status: "parsed" | "syntax_issue" | "unsupported" | "no_code" | "redacted";
     method: string;
@@ -106,6 +107,7 @@ export default function CodeFixPanel({
       "Archivo: " + finding.file + ":" + finding.line,
       "Regla: " + finding.rule + " / " + finding.cwe,
       "", "DIAGNÓSTICO", proposal.diagnosis,
+      "", "MOTIVO SI NO HAY CÓDIGO", !shownCode ? (proposal.no_code_reason || "Información insuficiente") : "Se incluyó un ejemplo o propuesta para revisar.",
       "", "SINTAXIS DEL FRAGMENTO", proposal.syntax_check?.message || "Sin revisión sintáctica.",
       "", conditionalOnly ? "EJEMPLO CONDICIONAL, NO PARCHE CONFIRMADO" : "CÓDIGO PROPUESTO SIN VERIFICAR", shownCode || "(sin código propuesto)",
       "", ...(conditionalOnly ? ["CONDICIÓN", proposal.example_condition || "Verificar el formato real de entrada."] : []),
@@ -187,8 +189,12 @@ export default function CodeFixPanel({
         {shownCode
           ? <pre className="cs-codefix-replacement"><code>{shownCode}</code></pre>
           : <div className="cs-codefix-placeholder">
-              {proposal ? "Ollama no propuso un cambio suficientemente justificado. Consulta los pasos de revisión."
-                : "Pulsa «Generar propuesta» para pedir a Ollama una corrección de este fragmento."}
+              {proposal
+                ? <div className="cs-codefix-no-patch">
+                    <strong>Sin sustitución de código justificada</strong>
+                    <p>{proposal.no_code_reason || "No hay información suficiente para proponer un cambio seguro."}</p>
+                  </div>
+                : "Pulsa «Generar propuesta» para revisar el hallazgo. Si no hay evidencia suficiente, se mostrarán pasos de verificación en lugar de inventar código."}
             </div>}
       </div>
     </div>

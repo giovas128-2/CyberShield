@@ -135,6 +135,22 @@ def suggest_local_remediation(request: dict) -> dict:
     example = conditional_python_example(from_path, rule, sample, input_format)
     if example is None:
         example = conditional_php_example(from_path, rule, sample)
+    # Una coincidencia de SQL dinámico en PHP no demuestra entrada maliciosa.
+    # Para generar un parche real hace falta trazar variables, consultas y
+    # parámetros PDO, información que no cabe en el fragmento mostrado.
+    php_sql_review = rule == "CS-CODE-03" and from_path.lower().endswith(".php")
+    sql_no_code_reason = (
+        "No se identificó un reemplazo seguro a partir de este fragmento. "
+        "La construcción dinámica de SQL no demuestra inyección: "
+        "comprueba de dónde se forman $where, $logWhere y otras variables, "
+        "si contienen únicamente condiciones predefinidas y cómo se "
+        "enlazan los valores mediante PDO->prepare()/execute(). "
+        "Si ya se usan listas permitidas y parámetros vinculados, "
+        "la consulta podría no necesitar modificaciones."
+        if php_sql_review else
+        "No se dispone de contexto suficiente para justificar un reemplazo. "
+        "Revisa el hallazgo y el uso de la función antes de cambiar código."
+    )
     advice = {
         "mode": "rules_only",
         "file": from_path,
@@ -143,13 +159,28 @@ def suggest_local_remediation(request: dict) -> dict:
         "cwe": cwe,
         "diagnosis": reason,
         "replacement_code": None,
+        "no_code_reason": sql_no_code_reason,
         "example_code": example["code"] if example else None,
         "example_condition": example["condition"] if example else None,
         "input_format": input_format,
         "context_used": project_context,
         "syntax_check": check_proposal_syntax(from_path, example["code"] if example else None),
-        "steps": [action, "Comprobar el origen y uso de los datos en la función señalada."],
-        "tests": [verification],
+        "steps": (
+            [
+                "Rastrear la construcción de $where, $logWhere y otros fragmentos SQL.",
+                "Confirmar si las condiciones SQL provienen solo de un catálogo fijo de expresiones permitidas.",
+                "Verificar que los VALORES externos se enlazan por PDO->prepare() y execute() y no se concatenan.",
+                "Si los fragmentos ya están controlados y parametrizados, documentar la alerta como no confirmada; no sustituir la consulta a ciegas.",
+            ] if php_sql_review else
+            [action, "Comprobar el origen y uso de los datos en la función señalada."]
+        ),
+        "tests": (
+            [
+                "Probar filtros permitidos y valores fuera de la lista sin alterar la estructura de SQL.",
+                "Comprobar que cualquier dato externo se transmite mediante parámetros, no como nombres de tablas ni columnas.",
+                "Verificar resultados y autorización con una base de pruebas sin datos reales.",
+            ] if php_sql_review else [verification]
+        ),
         "limitations": [
             "Coincidencia de patrón no verificada; puede ser un falso positivo.",
             "No se ha ejecutado ni probado el cambio en el proyecto original.",
