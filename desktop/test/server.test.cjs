@@ -23,7 +23,7 @@ test('sirve frontend y proxy sin abrir archivos arbitrarios ni aceptar orígenes
   const backend = http.createServer((req,res)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify({path:req.url,method:req.method}));});
   await new Promise(resolve=>backend.listen(0,'127.0.0.1',resolve));
   const endpoint='http://127.0.0.1:'+backend.address().port;
-  const site=createServer({rendererDir:dir,getBackendUrl:()=>endpoint});
+  const site=createServer({rendererDir:dir,getBackendUrl:()=>endpoint,port:0});
   const origin=await site.listen();
   try {
     let r=await fetch(origin+'/');assert.equal(r.status,200);assert.match(await r.text(),/CyberShield/);

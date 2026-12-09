@@ -97,6 +97,15 @@ function createWindow() {
   installMenu();
 }
 
+const singleInstance = app.requestSingleInstanceLock();
+if (!singleInstance) app.quit();
+else {
+app.on('second-instance', () => {
+  if (window && !window.isDestroyed()) {
+    if (window.isMinimized()) window.restore();
+    window.focus();
+  }
+});
 app.whenReady().then(async () => {
   currentBackend = loadConfig();
   if (!fs.existsSync(path.join(rendererDir(), 'index.html'))) {
@@ -130,6 +139,7 @@ app.whenReady().then(async () => {
     catch { await showSetup(); }
   } else await showSetup();
 }).catch((err) => { dialog.showErrorBox('CyberShield Desktop', String(err)); app.quit(); });
+}
 
 app.on('window-all-closed', () => { app.quit(); });
 app.on('before-quit', () => { if (proxy) proxy.close().catch(() => {}); });

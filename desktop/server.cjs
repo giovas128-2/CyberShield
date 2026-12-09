@@ -47,7 +47,7 @@ function reply(res, code, body, type = 'text/plain; charset=utf-8') {
   res.end(body);
 }
 
-function createServer({ rendererDir, getBackendUrl }) {
+function createServer({ rendererDir, getBackendUrl, port = 47865 }) {
   let selfOrigin = '';
   const server = http.createServer((req, res) => {
     const host = req.headers.host || '';
@@ -114,7 +114,7 @@ function createServer({ rendererDir, getBackendUrl }) {
   return {
     listen: () => new Promise((resolve, reject) => {
       server.once('error', reject);
-      server.listen(0, '127.0.0.1', () => {
+      server.listen(port, '127.0.0.1', () => {
         selfOrigin = `http://127.0.0.1:${server.address().port}`;
         resolve(selfOrigin);
       });
